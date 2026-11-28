@@ -24,6 +24,10 @@
   a{color:#1565c0} .links{font-size:12px;margin-top:12px;line-height:1.9}
   .credit{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:10px}
   button{font-family:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+  @media (max-width:600px){
+    .panel{width:min(300px,86vw);max-height:52vh;padding:10px 12px}
+    h1{font-size:14px} .ward-label{font-size:12px}
+  }
 </style>
 </head>
 <body>
@@ -37,6 +41,7 @@
   <div id="wards"></div>
   <h2>市・区境界（実データ）</h2>
   <div><label class="ward"><input type="checkbox" id="boundaryToggle" checked> 境界線＋区名を表示</label> <span class="sub" id="boundaryStatus">読み込み中…</span></div>
+  <div style="margin-top:6px"><button id="viewAll">市全体を見る（全区ラベル表示）</button> <span class="sub">区名ラベルは近距離では重心が画面外になり見えません。全7区を一度に見るにはこのボタンが確実です。</span></div>
   <h2>スポット</h2>
   <div><button id="loadSpots">スポットを読み込む</button> <span class="sub" id="spotStatus"></span></div>
   <div id="spots"></div>
@@ -265,6 +270,7 @@ function updateWardLabels() {
     if (Cesium.Cartesian3.distance(viewer.camera.position, item.pos) > 35000) { item.el.style.display = "none"; continue; }
     const win = Cesium.SceneTransforms.wgs84ToWindowCoordinates(viewer.scene, item.pos);
     if (!win) { item.el.style.display = "none"; continue; }
+    if (win.x < -60 || win.y < -30 || win.x > window.innerWidth + 60 || win.y > window.innerHeight + 30) { item.el.style.display = "none"; continue; }
     item.el.style.display = "block";
     item.el.style.left = win.x + "px";
     item.el.style.top = win.y + "px";
@@ -323,6 +329,21 @@ async function loadBoundary() {
     boundaryStatus.textContent = "境界データの読み込みに失敗しました";
   }
 }
+/* 市全体ビュー: 区重心の平均（139.616, 35.577・N03実データ由来の7区重心から算出）を中心に、
+   高度20000m・pitch -60° で全7区ラベルが画面内に収まることをレビュー#29のローカル実測で確認済み。
+   pitch -60° では注視点がカメラ直下より手前にずれるため、カメラ位置は中心より約0.10°南に置く。 */
+document.getElementById("viewAll").addEventListener("click", () => {
+  if (!boundaryShow) {
+    const tgl = document.getElementById("boundaryToggle");
+    tgl.checked = true;
+    tgl.dispatchEvent(new Event("change"));
+  }
+  viewer.camera.flyTo({
+    destination: Cesium.Cartesian3.fromDegrees(139.616, 35.577 - 0.10, 20000),
+    orientation: { heading: Cesium.Math.toRadians(0), pitch: Cesium.Math.toRadians(-60), roll: 0 },
+    duration: 1.8
+  });
+});
 document.getElementById("boundaryToggle").addEventListener("change", (ev) => {
   const show = ev.target.checked;
   boundaryShow = show;
