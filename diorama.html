@@ -692,6 +692,7 @@ function bridge(x) {
 bridge(-27);
 bridge(9);
 let stadiumLampMat = null; // 夜間に照明塔を強く光らせるため setNight から参照する
+const stadiumGlows = []; // 夜だけ表示する照明塔のグロー（スプライト）。昼は非表示
 /* 等々力緑地のスタジアム: 旧位置(11,-4.9・半径2.7)は武蔵小杉駅舎(9,-6.5・8×5.5)と線路帯・メイン通りに重なっていたため、
    座標検証で空きが確認できた線路と通りの間の帯 (2.5,-5.35) へ正式移設し、半径1.35のコンパクトなスタジアムとして作り直した。
    離隔(2026-11-28 レビュー#13、shapely検証): 線路帯0.15以上／車の走行帯(通り中心±1.75)0.25以上／細型ビル0.4／小杉駅舎0.5。
@@ -728,9 +729,25 @@ let stadiumLampMat = null; // 夜間に照明塔を強く光らせるため setN
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x8a929c, roughness: 0.6, metalness: 0.4 });
   const lampMat = new THREE.MeshStandardMaterial({ color: 0xf5f2df, roughness: 0.4, emissive: 0xfff2b0, emissiveIntensity: 0.4 });
   stadiumLampMat = lampMat;
+  /* 夜間グロー用の放射グラデーションテクスチャ（Canvas生成） */
+  const glowCv = document.createElement("canvas"); glowCv.width = glowCv.height = 128;
+  const gctx = glowCv.getContext("2d");
+  const grad = gctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+  grad.addColorStop(0, "rgba(255,242,176,0.95)");
+  grad.addColorStop(0.35, "rgba(255,226,140,0.45)");
+  grad.addColorStop(1, "rgba(255,226,140,0)");
+  gctx.fillStyle = grad; gctx.fillRect(0, 0, 128, 128);
+  const glowTex = new THREE.CanvasTexture(glowCv);
   for (const [dx, dz] of [[-0.88, -0.88], [0.88, -0.88], [-0.88, 0.88], [0.88, 0.88]]) {
     world.add(box(0.09, 2.6, 0.09, poleMat, SX + dx, TOP + 5.3, SZ + dz, false));
-    world.add(box(0.42, 0.22, 0.1, lampMat, SX + dx, TOP + 6.65, SZ + dz, false));
+    /* ランプ本体は 0.42×0.22 では通常ズームで点にしかならなかった（2026-11-29 00:47回）ため大型化 */
+    world.add(box(0.78, 0.34, 0.16, lampMat, SX + dx, TOP + 6.65, SZ + dz, false));
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glow.scale.set(2.6, 2.6, 1);
+    glow.position.set(SX + dx, TOP + 6.65, SZ + dz);
+    glow.visible = false;
+    stadiumGlows.push(glow);
+    world.add(glow);
   }
 }
 
@@ -1617,7 +1634,8 @@ function setNight(on) {
   /* 夜景: 多摩川が黒く沈んで地面と同化していた（2026-11-29 00:17回）ため、水面に弱い青い自発光を持たせる */
   if (typeof riverMat !== "undefined") { riverMat.emissive.set(on ? 0x1d5f9e : 0x000000); riverMat.emissiveIntensity = on ? 0.6 : 0; }
   if (typeof seaMat !== "undefined") { seaMat.emissive.set(on ? 0x143d5c : 0x000000); seaMat.emissiveIntensity = on ? 0.35 : 0; }
-  if (typeof stadiumLampMat !== "undefined" && stadiumLampMat) stadiumLampMat.emissiveIntensity = on ? 1.8 : 0.4;
+  if (typeof stadiumLampMat !== "undefined" && stadiumLampMat) stadiumLampMat.emissiveIntensity = on ? 2.4 : 0.4;
+  if (typeof stadiumGlows !== "undefined") for (const g of stadiumGlows) g.visible = on;
   nightBtn.textContent = on ? "☀️ 昼にする" : "🌙 夜にする";
 }
 nightBtn.addEventListener("click", () => setNight(!isNight));
