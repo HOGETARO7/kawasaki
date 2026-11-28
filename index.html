@@ -399,6 +399,20 @@ gridCells.forEach(([bx, bz], i) => {
     world.add(box(2.8, 0.66, 0.08, winMatG, bx, TOP + 4.0 + y, bz + 1.84, false));
   }
 });
+/* 細型ビル（中原〜川崎駅間）: 実輪郭ではこの区間が狭く通常ビル(3.6角)が入らないため、線路帯とメイン通りの間の帯に奥行き2.4の細型を2棟だけ置く。
+   座標検証(2026-11-28): (-1,-5.5) 線路中心(-8.83)との距離3.33>3.2・通り中心(-2.25)との距離3.25>3.1・四隅とも輪郭内。
+   (17,-4.5) 線路中心(-7.94)との距離3.44・通り中心(-1.02)との距離3.48・タワマン2棟目(20.5,-3.5)とはx方向で非重複(棟東端18.5<タワー西端18.6)。 */
+const slimCells = [[-1, -5.5, 6], [17, -4.5, 5]];
+slimCells.forEach(([bx, bz, h], i) => {
+  const mat = new THREE.MeshStandardMaterial({ color: buildingCols[(i + 2) % buildingCols.length], roughness: 0.95 });
+  world.add(box(3.0, h, 2.4, mat, bx, TOP + 4.0 + h / 2, bz));
+  world.add(box(3.2, 0.5, 2.6, plinthMatK, bx, TOP + 4.25, bz, false));
+  for (let y = 1.6; y < h - 0.6; y += 1.9) {
+    world.add(box(2.2, 0.66, 0.08, winMatG, bx, TOP + 4.0 + y, bz + 1.24, false));
+    world.add(box(2.2, 0.66, 0.08, winMatG, bx, TOP + 4.0 + y, bz - 1.24, false));
+  }
+  world.add(box(0.9, 0.6, 0.9, MAT.gray, bx + 0.7, TOP + 4.0 + h + 0.3, bz - 0.5, false)); // 屋上設備
+});
 /* 時計台（川崎駅の目印） */
 {
   const g = new THREE.Group();
@@ -948,13 +962,7 @@ function personK(x, z, color, ph) {
   peopleK.push(g);
 }
 personK(21, 0.8, 0xd95f4b, 0); personK(27, -2.3, 0x4b7dd9, 1.4); personK(6.5, -4.6, 0x63b85e, 2.6); personK(12, -3.4, 0xf2b13c, 3.8); personK(24, 3.5, 0x805ad5, 5.1);
-/* 武蔵小杉のラベル */
-{
-  const s = makeLabelSprite("武蔵小杉", "#2c7a7b");
-  s.scale.set(13, 4.2, 1);
-  s.position.set(9, TOP + 12.5, -4 + bendZ(9));
-  world.add(s);
-}
+/* 武蔵小杉のラベルはエリアピンのラベルと二重になるため置かない（2026-11-28 レビュー#10残課題の解消） */
 /* 鳥の群れ（胴体・頭・くちばし・二段折れの翼） */
 const birdsK = [];
 {
