@@ -1207,6 +1207,8 @@ function paletteHouse(x, z, base, spec, s) {
   g.add(box(0.55, 1.05, 0.06, new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 0.8 }), 0.7 * s, 0.55 * s, d / 2 + 0.03, false));
   g.add(box(0.75, 0.62, 0.06, glassH, -0.8 * s, 1.55 * s, d / 2 + 0.03, false));
   g.add(box(0.75, 0.62, 0.06, glassH, 0.75 * s, 1.55 * s, d / 2 + 0.03, false));
+  const acM = new THREE.MeshStandardMaterial({ color: 0xb9bcbe, roughness: 0.6, metalness: 0.3 });
+  g.add(box(0.9 * s, 0.6 * s, 0.42 * s, acM, -w / 2 - 0.24 * s, 0.3 * s, 0.4 * s, false)); // 室外機（西側面）
   g.position.set(x, base, z);
   return g;
 }
