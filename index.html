@@ -127,7 +127,7 @@ const AREAS = [
     { name: "JR川崎駅 中央改札前 時計台", kind: "mark", note: "待ち合わせの定番。中央北・中央南改札の目の前", query: "JR川崎駅 神奈川県川崎市川崎区" },
     { name: "ザルツブルクの鐘", kind: "mark", note: "中央改札からラゾーナ方面へ進んだ通路の途中", query: "ザルツブルクの鐘 川崎駅" },
     { name: "ラゾーナ川崎プラザ", kind: "facility", note: "駅西口直結。ルーファ広場・109シネマズ川崎。10:00〜21:00（飲食〜22:00）", query: "ラゾーナ川崎プラザ 神奈川県川崎市幸区堀川町72-1", hp: "https://mitsui-shopping-park.com/lazona-kawasaki/" },
-    { name: "ラ チッタデッラ", kind: "facility", note: "駅東口。イタリア風の街並みと時計塔のあるエンタメ施設（ジオラマでは駅舎の南東・ミューザの南に時計塔と町家3棟で表現）", query: "ラ チッタデッラ 神奈川県川崎市川崎区" },
+    { name: "ラ チッタデッラ", kind: "facility", note: "駅東口。イタリア風の街並みと時計塔のあるエンタメ施設（ジオラマでは駅の南東に円形広場・噴水・レンガ調の建物と時計塔で表現）", query: "ラ チッタデッラ 神奈川県川崎市川崎区" },
     { name: "アトレ川崎", kind: "facility", note: "駅直結。スタバ・タリーズ・プロント・椿屋茶房など", query: "アトレ川崎 神奈川県川崎市川崎区駅前本町26-1" },
     { name: "川崎アゼリア（地下街）", kind: "facility", note: "雨の日用。ドトール・エクセルシオール（電源・Wi-Fi）・丸福珈琲店", query: "川崎アゼリア 神奈川県川崎市川崎区駅前本町26-2" },
     { name: "マクドナルド 川崎駅東口店", kind: "cafe", note: "中央東口すぐ。24時間営業、席数多め、Wi-Fiあり", query: "マクドナルド 川崎駅東口店 神奈川県川崎市川崎区駅前本町7" },
@@ -490,7 +490,7 @@ gridCells.forEach(([bx, bz], i) => {
 /* 細型ビル（中原〜川崎駅間）: 実輪郭ではこの区間が狭く通常ビル(3.6角)が入らないため、線路帯とメイン通りの間の帯に奥行き2.4の細型を2棟だけ置く。
    座標検証(2026-11-28): (-1,-5.5) 線路中心(-8.83)との距離3.33>3.2・通り中心(-2.25)との距離3.25>3.1・四隅とも輪郭内。
    (17,-4.5) 線路中心(-7.94)との距離3.44・通り中心(-1.02)との距離3.48・タワマン2棟目(20.5,-3.5)とはx方向で非重複(棟東端18.5<タワー西端18.6)。 */
-const slimCells = [[-1, -9.85, 6], [17, -7.85, 5]];
+const slimCells = [[-1, -9.85, 6], [14.8, -7.85, 5]];
 slimCells.forEach(([bx, bz, h], i) => {
   const mat = new THREE.MeshStandardMaterial({ color: buildingCols[(i + 2) % buildingCols.length], roughness: 0.95 });
   world.add(box(3.0, h, 2.4, mat, bx, TOP + 4.0 + h / 2, bz));
@@ -511,7 +511,7 @@ slimCells.forEach(([bx, bz, h], i) => {
   const face = new THREE.Mesh(new THREE.CircleGeometry(1.15, 24), MAT.white);
   face.position.set(0, 10.8, 1.73);
   g.add(face);
-  g.position.set(26, TOP + 4.0, 0.15); // 川崎駅舎(30.5,-2)の西端に寄せた時計台
+  g.position.set(35.2, TOP + 4.0, -0.3); // 川崎駅舎(30.5,-2)の西端に寄せた時計台
   world.add(g);
 }
 /* 港のクレーンとコンテナ、灯台 */
@@ -575,7 +575,7 @@ const falls = [waterfall(-30, 22.9), waterfall(36.8, 30.2, 3), waterfall(41, 19.
 
 /* ================= ディテール追加 ================= */
 /* 武蔵小杉のタワマン群 */
-[[15.8, 5.35, 21], [20.5, -5.85, 17]].forEach(([x, z, h]) => {
+[[15.8, 5.35, 21], [18.6, -5.85, 17]].forEach(([x, z, h]) => {
   const mat = new THREE.MeshStandardMaterial({ color: 0xe9eef2, roughness: 0.6 });
   world.add(box(3.4, h, 3.4, mat, x, TOP + 4.0 + h / 2, z));
   world.add(box(3.8, 0.7, 3.8, MAT.gray, x, TOP + 4.0 + h + 0.3, z));
@@ -583,14 +583,14 @@ const falls = [waterfall(-30, 22.9), waterfall(36.8, 30.2, 3), waterfall(41, 19.
 /* ラゾーナ川崎プラザ（大きなドーム屋根の広場） */
 {
   const dome = new THREE.Mesh(
-    new THREE.SphereGeometry(5.2, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.SphereGeometry(4.0, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: 0xf6e7c8, roughness: 0.5 })
   );
   dome.scale.y = 0.45;
-  dome.position.set(32, TOP + 4.0, 10.65);
+  dome.position.set(30.5, TOP + 4.0, 14.0);
   dome.castShadow = true;
   world.add(dome);
-  world.add(box(8, 1.6, 6.5, MAT.white, 32, TOP + 4.8, 10.65));
+  world.add(box(6.4, 1.6, 5.0, MAT.white, 30.5, TOP + 4.8, 14.0));
 }
 /* 川崎大師（平間寺）: 八角五重塔＋大山門＋参道＋仲見世の商店で境内を作り込む（2026-11-28 レビュー#16、本人指示「もっとリッチに」）。
    配置は座標検証済み: 大山門(32.7,9.5・3.4×1.4)は輪郭内（縁まで0.53）、商店(36.5,12.0)/(41.0,7.0)も輪郭内。
@@ -602,7 +602,7 @@ const falls = [waterfall(-30, 22.9), waterfall(36.8, 30.2, 3), waterfall(41, 19.
   const tileMat = new THREE.MeshStandardMaterial({ color: 0x3f4a52, roughness: 0.9 });
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a83c, roughness: 0.35, metalness: 0.6 });
   /* 境内の石畳 */
-  world.add(box(6.6, 0.18, 5.6, stoneMat, 37.2, TOP + 4.09, 18.55, false));
+  world.add(box(5.6, 0.18, 4.6, stoneMat, 37.3, TOP + 4.09, 18.8, false));
   /* 八角五重塔: 8角形の塔身＋各層の瓦屋根＋金の九輪 */
   const pagoda = new THREE.Group();
   const base = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.75, 0.55, 8), stoneMat);
@@ -619,7 +619,7 @@ const falls = [waterfall(-30, 22.9), waterfall(36.8, 30.2, 3), waterfall(41, 19.
   const fin1 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.5, 6), goldMat); fin1.position.y = py + 0.7; pagoda.add(fin1);
   const fin2 = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), goldMat); fin2.position.y = py + 1.15; pagoda.add(fin2);
   const fin3 = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), goldMat); fin3.position.y = py + 1.62; pagoda.add(fin3);
-  pagoda.position.set(37.5, TOP + 4.18, 18.15);
+  pagoda.position.set(38.1, TOP + 4.18, 19.2);
   pagoda.rotation.y = Math.PI / 8;
   world.add(pagoda);
   /* 大山門（西の入口）: 朱の柱＋白壁＋二重の瓦屋根＋扁額 */
@@ -630,12 +630,12 @@ const falls = [waterfall(-30, 22.9), waterfall(36.8, 30.2, 3), waterfall(41, 19.
   gate.add(box(3.9, 0.42, 1.7, tileMat, 0, 2.72, 0));
   gate.add(box(2.7, 0.34, 1.25, tileMat, 0, 3.28, 0));
   gate.add(box(1.15, 0.55, 0.1, goldMat, 0, 2.05, 0.78, false)); // 扁額
-  gate.position.set(32.7, TOP + 4.0, 20.15);
+  gate.position.set(33.3, TOP + 4.0, 20.9);
   world.add(gate);
   /* 表参道: 門から境内への石畳 */
-  world.add(box(1.9, 0.12, 1.5, stoneMat, 34.55, TOP + 4.06, 20.15, false));
+  world.add(box(1.9, 0.12, 1.5, stoneMat, 34.5, TOP + 4.06, 20.9, false));
   /* 石灯籠（参道の両側） */
-  [[35.6, 17.75], [35.6, 22.55]].forEach(([lx, lz]) => {
+  [[35.6, 19.9], [35.6, 21.9]].forEach(([lx, lz]) => {
     const l = new THREE.Group();
     l.add(box(0.4, 0.18, 0.4, stoneMat, 0, 0.09, 0, false));
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.85, 6), stoneMat); post.position.y = 0.6; l.add(post);
@@ -656,7 +656,7 @@ const falls = [waterfall(-30, 22.9), waterfall(36.8, 30.2, 3), waterfall(41, 19.
     world.add(s);
   }
   sandoShop(36.5, 25.15, 0.15);
-  sandoShop(41.0, 15.15, -0.5);
+  sandoShop(35.8, 23.5, -0.5);
 }
 /* 多摩川の橋（二子橋・丸子橋イメージ） */
 function riverZAt(x) {
@@ -719,9 +719,9 @@ function road(x, z, w, d) {
   world.add(m);
 }
 for (let x = -42; x < 48; x += 10) { const xm = x + 5; const rm = box(10.4, 0.18, 3.2, roadMat, xm, TOP + 4.02, streetZ(xm), false); rm.rotation.y = -Math.atan((streetZ(xm + 5) - streetZ(xm - 5)) / 10); }            // メイン通り（東西）
-road(24, -4.9, 3, 16.8);              // 川崎駅前の南北通り（線路〜メイン通り）
+road(22.4, -5.7, 3, 12.2);             // 川崎駅前の南北通り（線路〜メイン通り）
 road(-14, -11, 2.6, 22);
-road(44, 0.15, 2.6, 14);
+road(44, 1.9, 2.6, 17.5);
 /* 横断歩道っぽい白線 */
 for (let i = 0; i < 5; i++) world.add(box(0.5, 0.2, 2.6, MAT.white, 22.6 + i * 0.75, TOP + 4.06, streetZ(23), false));
 
@@ -760,7 +760,7 @@ for (let i = 1; i < ODAKYU_PTS.length; i++) ODA_LENS.push(ODA_LENS[i - 1] + Math
   const g = new THREE.Group();
   g.add(box(13, 3.6, 6.5, MAT.white, 0, 1.8, 0));
   g.add(box(14, 0.6, 7.5, MAT.roofB, 0, 3.9, 0));
-  g.position.set(30.5, TOP + 4.2, -2.85);
+  g.position.set(30.5, TOP + 4.2, -6.9);
   world.add(g);
   /* 「川崎駅」ラベルはエリアピンのラベルと二重になるため置かない（2026-11-28 描画確認で二重表示を確認） */
 }
@@ -838,66 +838,125 @@ world.add(train2);
 /* ミューザ川崎（円形のホール）: 2026-11-28 レビュー#17で半径3.8→2.9へ縮小。
    旧サイズでは南端が線路帯の南縁に約0.9掛かり、東側にラ チッタデッラを置く余地も無かったため。 */
 {
-  const hall = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, 5.5, 18), new THREE.MeshStandardMaterial({ color: 0xd9c9a8, roughness: 0.7 }));
-  hall.position.set(41, TOP + 6.7, -2.85);
+  const hall = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.7, 5.5, 18), new THREE.MeshStandardMaterial({ color: 0xd9c9a8, roughness: 0.7 }));
+  hall.position.set(41.9, TOP + 6.7, -4.3);
   hall.castShadow = true;
   world.add(hall);
-  const roof = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.5, 18), MAT.gray);
-  roof.position.set(41, TOP + 9.7, -2.85);
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 2.9, 0.5, 18), MAT.gray);
+  roof.position.set(41.9, TOP + 9.7, -4.3);
   world.add(roof);
 }
-/* ラ チッタデッラ（川崎駅東口のイタリア風エンタメ施設）: 本人指示 2026-11-28 20:05、レビュー#17で追加。
-   配置は座標検証済み: 広場 (40.25,2.22・4.5×1.55) の離隔は、川崎駅舎の南端まで0.2／縮小後のミューザまで0.55／
-   メイン通りの北端まで0.07・車の北側車線の端まで0.27／ラゾーナのドームまで1.05。（旧コンテナ列までの0.6はレビュー#20の移設で解消）
-   イタリアの街並みふうに、オーカー〜シエナ色の町家3棟（テラコッタ屋根・窓・日よけ付き）と時計塔で構成する。 */
+/* ラ チッタデッラ（川崎駅東口のイタリア風エンタメ施設）: 2026-11-28 本人フィードバック（再現度が低い）を受けて作り込み。
+   島の幅2倍化で生まれた余裕を使い、円形広場＋噴水＋レンガ調の建物2棟＋時計塔＋アーチ門で
+   「イタリア風の複合施設」として読める水準にした。配置は座標検証済み（shapely）:
+   広場 (38.8,14.2) 半径2.1／西棟 (36.0,14.1)／東棟 (41.2,14.0)／時計塔 (41.0,16.3)／門 (38.6,12.3)。
+   通り帯・ラゾーナドーム・川崎大師の石畳との離隔を確保（建物が広場の縁に立つ重なりは意図したもの）。 */
 {
   const plazaMat = new THREE.MeshStandardMaterial({ color: 0xb5ab98, roughness: 1 });
+  const ringMat = new THREE.MeshStandardMaterial({ color: 0x8f8474, roughness: 1 });
   const ochreMat = new THREE.MeshStandardMaterial({ color: 0xd9a066, roughness: 0.9 });
   const sienaMat = new THREE.MeshStandardMaterial({ color: 0xc47b4a, roughness: 0.9 });
   const creamMat = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.9 });
-  const brickMat = new THREE.MeshStandardMaterial({ color: 0xb0704f, roughness: 0.95 });
+  const brickMat = new THREE.MeshStandardMaterial({ color: 0xa55f41, roughness: 0.95 });
   const glassMatC = new THREE.MeshStandardMaterial({ color: 0x39566b, roughness: 0.25, metalness: 0.3 });
-  world.add(box(4.5, 0.12, 1.55, plazaMat, 40.25, TOP + 4.06, 5.59, false)); // 石畳の広場
-  const cittaWalls = [ochreMat, creamMat, sienaMat];
-  [[38.65, 2.9], [39.85, 3.3], [41.05, 2.6]].forEach(([cx, h], i) => {
+  const goldMatC = new THREE.MeshStandardMaterial({ color: 0xd9a83c, roughness: 0.35, metalness: 0.6 });
+  const leafMatC = new THREE.MeshStandardMaterial({ color: 0x58a84e, roughness: 1 });
+  /* 円形広場（石畳の円盤＋縁リング） */
+  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.14, 28), plazaMat);
+  plaza.position.set(38.8, TOP + 4.07, 14.2);
+  plaza.receiveShadow = true;
+  world.add(plaza);
+  const plazaRing = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.48, 28), ringMat);
+  plazaRing.rotation.x = -Math.PI / 2;
+  plazaRing.position.set(38.8, TOP + 4.05, 14.2);
+  plazaRing.receiveShadow = true;
+  world.add(plazaRing);
+  /* 噴水（広場の中心）: 基壇＋水面＋中央柱＋球 */
+  {
+    const f = new THREE.Group();
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, 0.3, 14), plazaMat);
+    basin.position.y = 0.15; basin.castShadow = true; f.add(basin);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(0.5, 14), MAT.water);
+    water.rotation.x = -Math.PI / 2; water.position.y = 0.31; f.add(water);
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.55, 8), plazaMat);
+    pillar.position.y = 0.55; f.add(pillar);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), plazaMat);
+    orb.position.y = 0.95; f.add(orb);
+    f.position.set(38.8, TOP + 4.14, 14.2);
+    world.add(f);
+  }
+  /* 町家2棟（広場の西と東）: レンガ〜オーカーの壁＋テラコッタ切妻屋根（三角プリズム）＋窓・日よけ・入口 */
+  function cittaBuilding(x, z, w, d, h, wallMat) {
     const g = new THREE.Group();
-    g.add(box(1.05, h, 1.4, cittaWalls[i], 0, h / 2, 0));
-    // 切妻屋根（レビュー#19）: 平板スラブでは箱にしか見えず、傾斜スラブ2枚でも勾配が読み取りにくかったため、
-    // 三角プリズム（妻面が三角形）で明確な切妻にする。Shapeは (奥行き方向, 高さ)、押し出しが建物の幅方向。
+    g.add(box(w, h, d, wallMat, 0, h / 2, 0));
+    g.add(box(w + 0.24, 0.28, d + 0.24, plazaMat, 0, 0.14, 0, false)); // 基礎
     {
       const tri = new THREE.Shape();
-      tri.moveTo(-0.82, 0); tri.lineTo(0.82, 0); tri.lineTo(0, 0.72); tri.closePath();
-      const roofGeo = new THREE.ExtrudeGeometry(tri, { depth: 1.3, bevelEnabled: false });
+      tri.moveTo(-(d / 2 + 0.22), 0); tri.lineTo(d / 2 + 0.22, 0); tri.lineTo(0, 0.95); tri.closePath();
+      const roofGeo = new THREE.ExtrudeGeometry(tri, { depth: w + 0.3, bevelEnabled: false });
       roofGeo.rotateY(Math.PI / 2);
-      roofGeo.translate(-0.65, 0, 0);
+      roofGeo.translate(-(w + 0.3) / 2, 0, 0);
       const roofMesh = new THREE.Mesh(roofGeo, MAT.roofR);
-      roofMesh.position.y = h;
+      roofMesh.position.y = h + 0.28;
       roofMesh.castShadow = true;
       g.add(roofMesh);
     }
-    g.add(box(0.34, 0.5, 0.06, glassMatC, -0.26, h * 0.62, 0.73, false)); // 窓（南面）
-    g.add(box(0.34, 0.5, 0.06, glassMatC, 0.26, h * 0.62, 0.73, false));
-    const awn = box(1.1, 0.06, 0.5, MAT.roofR, 0, 0.95, 0.85, false); awn.rotation.x = 0.3; g.add(awn); // 日よけ
-    g.position.set(cx, TOP + 4.12, 5.59);
+    for (const fz of [d / 2 + 0.03, -d / 2 - 0.03]) {
+      g.add(box(0.42, 0.55, 0.06, glassMatC, -w * 0.26, h * 0.66, fz, false));
+      g.add(box(0.42, 0.55, 0.06, glassMatC, w * 0.26, h * 0.66, fz, false));
+      g.add(box(0.42, 0.55, 0.06, glassMatC, -w * 0.26, h * 0.3, fz, false));
+      g.add(box(0.42, 0.55, 0.06, glassMatC, w * 0.26, h * 0.3, fz, false));
+    }
+    const awn = box(w * 0.62, 0.07, 0.62, MAT.roofR, 0, 1.15, d / 2 + 0.3, false); awn.rotation.x = 0.3; g.add(awn); // 日よけ
+    g.add(box(0.62, 1.05, 0.07, new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 0.8 }), 0, 0.55, d / 2 + 0.03, false)); // 入口
+    g.position.set(x, TOP + 4.0, z);
     world.add(g);
+  }
+  cittaBuilding(36.0, 14.1, 2.6, 2.8, 4.6, ochreMat);
+  cittaBuilding(41.2, 14.0, 2.6, 2.8, 4.0, sienaMat);
+  /* 時計塔（広場の南東・チッタの目印）: レンガ塔＋時計室（4面に盤）＋ピラミッド屋根＋金の球。
+     旧版（高さ7・盤半径0.44）は周囲に埋もれたため、塔9.6・盤半径0.58へ大型化した。 */
+  {
+    const ct = new THREE.Group();
+    ct.add(box(1.5, 8.2, 1.5, brickMat, 0, 4.1, 0));
+    ct.add(box(1.7, 0.5, 1.7, creamMat, 0, 8.45, 0, false)); // 時計室の下枠
+    ct.add(box(2.0, 1.5, 2.0, brickMat, 0, 9.45, 0));        // 時計室
+    const handMat = new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.6 });
+    const faceAt = (fx, fz, ry) => {
+      const grp = new THREE.Group();
+      const face = new THREE.Mesh(new THREE.CircleGeometry(0.58, 22), MAT.white);
+      grp.add(face);
+      const hourH = box(0.07, 0.32, 0.02, handMat, 0, 0.08, 0.02, false); hourH.rotation.z = -0.7; grp.add(hourH);
+      const minH = box(0.06, 0.46, 0.02, handMat, 0.12, 0, 0.02, false); minH.rotation.z = -Math.PI / 2 + 0.35; grp.add(minH);
+      grp.position.set(fx, 9.45, fz);
+      grp.rotation.y = ry;
+      ct.add(grp);
+    };
+    faceAt(0, 1.01, 0); faceAt(0, -1.01, Math.PI); faceAt(1.01, 0, Math.PI / 2); faceAt(-1.01, 0, -Math.PI / 2);
+    const ctRoof = cone(1.55, 1.5, MAT.roofB, 0, 10.95, 0, 4); ctRoof.rotation.y = Math.PI / 4; ct.add(ctRoof);
+    const spire = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), goldMatC);
+    spire.position.y = 11.85; ct.add(spire);
+    ct.position.set(41.0, TOP + 4.0, 16.3);
+    world.add(ct);
+  }
+  /* アーチ門（広場の北入口・通り側） */
+  {
+    const ag = new THREE.Group();
+    ag.add(box(0.34, 2.7, 0.34, brickMat, -0.85, 1.35, 0));
+    ag.add(box(0.34, 2.7, 0.34, brickMat, 0.85, 1.35, 0));
+    ag.add(box(2.4, 0.42, 0.55, creamMat, 0, 2.9, 0));
+    ag.add(box(2.55, 0.16, 0.7, MAT.roofR, 0, 3.2, 0, false));
+    ag.position.set(38.6, TOP + 4.0, 12.3);
+    world.add(ag);
+  }
+  /* プランター（広場の南縁） */
+  [[37.2, 16.1], [40.0, 16.1]].forEach(([px, pz]) => {
+    world.add(box(0.95, 0.42, 0.5, plazaMat, px, TOP + 4.21, pz, false));
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), leafMatC);
+    bush.scale.y = 0.75;
+    bush.position.set(px, TOP + 4.62, pz);
+    world.add(bush);
   });
-  /* 時計塔（チッタの目印）: レンガ造り＋時計盤＋ピラミッド屋根。
-     レビュー#18: 初版(高さ5.2・盤半径0.3)は周囲に埋もれて「イタリア風施設」と読み取れなかったため、
-     塔を7.0へ高くし、盤を半径0.34へ拡大して時計の針（短針・長針）を付け、南北両面に盤を出す。 */
-  const ct = new THREE.Group();
-  ct.add(box(0.8, 7.0, 0.8, brickMat, 0, 3.5, 0));
-  ct.add(box(1.18, 1.2, 1.18, brickMat, 0, 5.9, 0)); // 時計室（レビュー#19: 盤を大きく載せるため塔身より広げる）
-  const handMat = new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.6 });
-  [0.6, -0.6].forEach(fz => {
-    const ctFace = new THREE.Mesh(new THREE.CircleGeometry(0.44, 20), MAT.white);
-    ctFace.position.set(0, 5.9, fz); if (fz < 0) ctFace.rotation.y = Math.PI; ct.add(ctFace);
-    const sgn = fz > 0 ? 1 : -1;
-    const hourH = box(0.06, 0.26, 0.02, handMat, 0, 6.0, fz + sgn * 0.02, false); hourH.rotation.z = -0.7; ct.add(hourH);
-    const minH = box(0.05, 0.36, 0.02, handMat, 0.09, 5.9, fz + sgn * 0.02, false); minH.rotation.z = -Math.PI / 2 + 0.35; ct.add(minH);
-  });
-  const ctRoof = cone(0.78, 1.1, MAT.roofB, 0, 7.55, 0, 4); ctRoof.rotation.y = Math.PI / 4; ct.add(ctRoof);
-  ct.position.set(42.05, TOP + 4.12, 5.59);
-  world.add(ct);
 }
 /* 緑を増やす（低木と街路樹） */
 const bushMat = new THREE.MeshStandardMaterial({ color: 0x58a84e, roughness: 1 });
@@ -1240,7 +1299,7 @@ function personK(x, z, color, ph) {
   world.add(g);
   peopleK.push(g);
 }
-personK(21, 2.75, 0xd95f4b, 0); personK(27, -3.45, 0x4b7dd9, 1.4); personK(6.5, -8.05, 0x63b85e, 2.6); personK(12, -5.65, 0xf2b13c, 3.8); personK(24, 8.15, 0x805ad5, 5.1);
+personK(19.5, 2.75, 0xd95f4b, 0); personK(27, -3.45, 0x4b7dd9, 1.4); personK(6.5, -8.05, 0x63b85e, 2.6); personK(12, -5.65, 0xf2b13c, 3.8); personK(24, 8.15, 0x805ad5, 5.1);
 /* 武蔵小杉のラベルはエリアピンのラベルと二重になるため置かない（2026-11-28 レビュー#10残課題の解消） */
 /* 鳥の群れ（胴体・頭・くちばし・二段折れの翼） */
 const birdsK = [];
@@ -1432,7 +1491,7 @@ const rockMatK = new THREE.MeshStandardMaterial({ color: 0x8d99a6, roughness: 1,
 /* 旧アンテナ柱（-30,-24）は浮いていた山と一緒にレビュー#17で削除済み */
 /* 貯水タンク・アンテナ・発光サインはタワマン本体の真上に載せる。旧座標 [[13,-10.5,17],[16.5,-4,21],[12.5,-1.5,14]] は
    タワマン移設前の位置で、本体が無い場所に設備だけが浮いて見えたため、レビュー#18で実タワマン2棟の座標へ付け替えた。 */
-[[15.8, 5.35, 21], [20.5, -5.85, 17]].forEach(([x, z, h]) => {
+[[15.8, 5.35, 21], [18.6, -5.85, 17]].forEach(([x, z, h]) => {
   const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.4, 10), MAT.gray);
   tank.position.set(x + 0.9, TOP + 4.0 + h + 1.4, z);
   world.add(tank);
@@ -1478,7 +1537,7 @@ const facadeMatK = new THREE.MeshStandardMaterial({ map: facadeTexK, roughness: 
 /* ================= 建物の作り込み（タワマンのバルコニー） ================= */
 /* バルコニーはタワマン本体（3.4角）の南面(z+1.7)に接して付ける。座標はレビュー#18で実タワマン2棟に一致させた
    （旧座標では本体の無い場所にバルコニーの板だけが浮いていた）。 */
-[[15.8, 5.35, 21], [20.5, -5.85, 17]].forEach(([x, z, h]) => {
+[[15.8, 5.35, 21], [18.6, -5.85, 17]].forEach(([x, z, h]) => {
   for (let y = 3.2; y < h - 1; y += 3.4) {
     world.add(box(3.0, 0.15, 0.95, MAT.white, x, TOP + 4.0 + y, z + 2.15));
     world.add(box(3.0, 0.45, 0.05, MAT.gray, x, TOP + 4.0 + y + 0.28, z + 2.6));
