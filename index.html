@@ -1300,7 +1300,8 @@ for (let i = 0; i < 12; i++) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.85, depthWrite: false }));
   const s = 26 + (i % 5) * 9;
   sp.scale.set(s, s / 2, 1);
-  sp.position.set(-160 + (i * 47) % 320, -26 + (i % 4) * 16, -70 + (i * 31) % 130);
+  /* 雲は島の上面（world scale 1.65 で約 y=6.6）より十分下に置く: 上面と同じ高さの雲が島の一部を隠すのを防ぐ（レビュー#30） */
+  sp.position.set(-160 + (i * 47) % 320, -28 + (i % 4) * 6, -70 + (i * 31) % 130);
   sp.userData.speed = 0.9 + (i % 3) * 0.5;
   clouds.push(sp);
   scene.add(sp);

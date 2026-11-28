@@ -318,7 +318,7 @@ async function loadBoundary() {
     }
     boundaryDs = ds;
     viewer.dataSources.add(ds);
-    boundaryStatus.textContent = "表示中（国土数値情報N03・2024年版）";
+    boundaryStatus.textContent = boundaryShow ? "表示中（国土数値情報N03・2024年版）" : "非表示（国土数値情報N03・2024年版）";
   } catch (e) {
     boundaryStatus.textContent = "境界データの読み込みに失敗しました";
   }
@@ -328,6 +328,7 @@ document.getElementById("boundaryToggle").addEventListener("change", (ev) => {
   boundaryShow = show;
   if (!boundaryDs) return;
   boundaryDs.show = show;
+  boundaryStatus.textContent = show ? "表示中（国土数値情報N03・2024年版）" : "非表示（国土数値情報N03・2024年版）";
 });
 
 (async () => { await initCamera(); loadBoundary(); await loadTilesets(); })();
