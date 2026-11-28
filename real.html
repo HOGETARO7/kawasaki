@@ -32,13 +32,15 @@
   <div class="status" id="status">読み込み中…</div>
   <h2>区の表示（PLATEAU建築物）</h2>
   <div id="wards"></div>
+  <h2>市・区境界（実データ）</h2>
+  <div><label class="ward"><input type="checkbox" id="boundaryToggle" checked> 境界線＋区名を表示</label> <span class="sub" id="boundaryStatus">読み込み中…</span></div>
   <h2>スポット</h2>
   <div><button id="loadSpots">スポットを読み込む</button> <span class="sub" id="spotStatus"></span></div>
   <div id="spots"></div>
   <div class="links">
     <a href="./diorama.html">ジオラマ版へ</a> ／ <a href="./index.html">実地図版へ</a>
   </div>
-  <p class="credit">出典：国土交通省 PLATEAU 川崎市 3D都市モデル（2022年度）／国土地理院 航空写真（seamlessphoto）／ジオコーディング © OpenStreetMap contributors（Nominatim）</p>
+  <p class="credit">出典：国土交通省 PLATEAU 川崎市 3D都市モデル（2022年度）／国土地理院 航空写真（seamlessphoto）／境界線：国土数値情報 行政区域データ N03（2024年版）を簡略化／ジオコーディング © OpenStreetMap contributors（Nominatim）</p>
 </div>
 <script>
 "use strict";
@@ -186,7 +188,56 @@ async function loadSpots() {
 }
 document.getElementById("loadSpots").addEventListener("click", loadSpots);
 
-(async () => { await initCamera(); await loadTilesets(); })();
+/* 市・区境界: 国土数値情報N03(2024)川崎市7区の実境界を簡略化した同リポジトリ内GeoJSONを読み込む。
+   区名ラベルの位置は同データの各区ポリゴン重心（実データから算出）。 */
+const WARD_LABELS = [
+  { name: "川崎区", lon: 139.7346, lat: 35.52183 },
+  { name: "幸区", lon: 139.68003, lat: 35.54517 },
+  { name: "中原区", lon: 139.65291, lat: 35.57468 },
+  { name: "高津区", lon: 139.61529, lat: 35.59222 },
+  { name: "多摩区", lon: 139.55059, lat: 35.61852 },
+  { name: "宮前区", lon: 139.5784, lat: 35.58618 },
+  { name: "麻生区", lon: 139.49993, lat: 35.60056 }
+];
+const boundaryStatus = document.getElementById("boundaryStatus");
+let boundaryDs = null;
+const boundaryLabels = [];
+async function loadBoundary() {
+  try {
+    const ds = await Cesium.GeoJsonDataSource.load("./kawasaki_boundary.geojson", {
+      stroke: Cesium.Color.fromCssColorString("#d84315"),
+      strokeWidth: 3,
+      fill: Cesium.Color.fromCssColorString("#d84315").withAlpha(0.05),
+      clampToGround: false
+    });
+    for (const e of ds.entities.values) {
+      if (e.polygon) {
+        e.polygon.height = 40;
+        e.polygon.outline = true;
+        e.polygon.outlineColor = Cesium.Color.fromCssColorString("#d84315");
+      }
+    }
+    boundaryDs = ds;
+    viewer.dataSources.add(ds);
+    for (const w of WARD_LABELS) {
+      boundaryLabels.push(viewer.entities.add({
+        name: w.name,
+        position: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, 420),
+        label: { text: w.name, font: "bold 15px sans-serif", fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString("#bf360c"), outlineWidth: 4, style: Cesium.LabelStyle.FILL_AND_OUTLINE, showBackground: false, disableDepthTestDistance: Number.POSITIVE_INFINITY }
+      }));
+    }
+    boundaryStatus.textContent = "表示中（国土数値情報N03・2024年版）";
+  } catch (e) {
+    boundaryStatus.textContent = "境界データの読み込みに失敗しました";
+  }
+}
+document.getElementById("boundaryToggle").addEventListener("change", (ev) => {
+  const show = ev.target.checked;
+  if (boundaryDs) boundaryDs.show = show;
+  for (const l of boundaryLabels) l.show = show;
+});
+
+(async () => { await initCamera(); loadBoundary(); await loadTilesets(); })();
 </script>
 </body>
 </html>
