@@ -340,7 +340,7 @@ function house(x, z, roofMat) {
   g.rotation.y = (Math.random() - 0.5) * 0.5;
   return g;
 }
-[[-20, -5], [-17, 5.5], [-11, -6], [-8, 5], [-2, -6.5], [1, 4.5], [5, 6], [-24, 4]].forEach(([x, z], i) =>
+[[-20, -10.5], [-16, 9], [-11, -10.5], [-8, 1], [-4, -10.5], [-20, 1], [-24, 9.5], [20, -10.5]].forEach(([x, z], i) =>
   world.add(house(x, z, i % 2 ? MAT.roofR : MAT.roofB)));
 
 /* ビル（市街地） */
@@ -1211,6 +1211,14 @@ function paletteHouse(x, z, base, spec, s) {
 [[-40, 17], [-33.5, 17], [-27, 17], [-20.5, 17], [-14, 17]].forEach(([x, z], i) => {
   world.add(paletteHouse(x, z, TOP + 4.0, HOUSE_PALETTE[(i + 3) % HOUSE_PALETTE.length], [0.97, 1.05, 0.9, 1.1, 1][i % 5]));
 });
+
+/* ================= 町ビル屋上設備（レビュー#5） ================= */
+for (let i = 0; i < 15; i++) {
+  const h = 4 + ((i * 7) % 9);
+  const bx = gridX[i % 5], bz = gridZ[Math.floor(i / 5)];
+  world.add(box(1.1, 0.7, 1.1, MAT.gray, bx + 0.9, TOP + 4.0 + h + 0.35, bz - 0.8, false));
+  world.add(box(0.7, 0.45, 0.7, MAT.gray, bx - 1.1, TOP + 4.0 + h + 0.22, bz + 0.7, false));
+}
 
 /* ================= アニメーション ================= */
 const clock = new THREE.Clock();
