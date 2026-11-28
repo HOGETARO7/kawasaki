@@ -319,6 +319,30 @@ const river = new THREE.Mesh(riverGeo, new THREE.MeshStandardMaterial({ map: riv
 river.position.y = TOP + 3.95;
 world.add(river);
 
+/* 海の波テクスチャ（レビュー#14）: ベタ塗りで平らに見える対策。白地に淡い波筋を描き、材質色で着色する。
+   ShapeGeometryのUVは形状座標そのものなので repeat は小さくし、animate でゆっくり流す。 */
+const seaTexCanvas = document.createElement("canvas");
+seaTexCanvas.width = 256; seaTexCanvas.height = 256;
+{
+  const g = seaTexCanvas.getContext("2d");
+  g.fillStyle = "#eef3f5"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 46; i++) {
+    const y = (i * 37) % 256, x = (i * 61) % 256, len = 18 + (i % 4) * 9;
+    g.strokeStyle = i % 3 === 0 ? "rgba(120,165,195,0.55)" : "rgba(255,255,255,0.75)";
+    g.lineWidth = i % 3 === 0 ? 2.4 : 1.6;
+    g.beginPath(); g.moveTo(x, y);
+    g.quadraticCurveTo(x + len / 2, y - 3, x + len, y); g.stroke();
+  }
+  for (let i = 0; i < 900; i++) {
+    g.fillStyle = "rgba(140,175,200,0.10)";
+    g.fillRect((i * 97) % 256, (i * 57) % 256, 2, 2);
+  }
+}
+const seaTex = new THREE.CanvasTexture(seaTexCanvas);
+seaTex.wrapS = seaTex.wrapT = THREE.RepeatWrapping;
+seaTex.repeat.set(0.14, 0.14);
+const seaMat = new THREE.MeshStandardMaterial({ color: 0x3a7ca8, map: seaTex, roughness: 0.28, metalness: 0.05 });
+
 /* 海（港の先）: 角張った板だと空に浮く四角に見えるため、輪郭を波打たせた有機形状の水面にして島の東端に重ね、
    岸とつながって見えるようにする（2026-11-28 レビュー#13）。中心(62,-2)、半径x13/z10に±12%のうねり。
    西端は x=49 で島の東端(53.7)より内側まで入り込み、水面 y=3.65 は地表(約4.0)より低くしてある。 */
@@ -343,7 +367,7 @@ world.add(river);
     world.add(m);
   }
   seaLayer(1.045, TOP + 3.42, new THREE.MeshStandardMaterial({ color: 0x2e648c, roughness: 0.5 })); // 影色の縁（厚み代わり）
-  seaLayer(1.0, TOP + 3.65, MAT.water);
+  seaLayer(1.0, TOP + 3.65, seaMat);
 }
 
 /* ================= 小物 ================= */
@@ -1369,6 +1393,7 @@ function animate() {
 
   /* 川と滝の流れ */
   riverTex.offset.x = t * 0.06;
+  seaTex.offset.x = t * 0.012; seaTex.offset.y = t * 0.003;
   falls.forEach((f, i) => { f.material.map.offset.y = -t * (0.55 + i * 0.12); });
 
   /* 雲 */
