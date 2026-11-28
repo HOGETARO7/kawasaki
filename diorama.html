@@ -591,10 +591,7 @@ for (let i = 1; i < ODAKYU_PTS.length; i++) ODA_LENS.push(ODA_LENS[i - 1] + Math
   g.add(box(14, 0.6, 7.5, MAT.roofB, 0, 3.9, 0));
   g.position.set(30.5, TOP + 4.2, -2);
   world.add(g);
-  const label = makeLabelSprite("川崎駅", "#e53e3e");
-  label.scale.set(10, 3.3, 1);
-  label.position.set(30.5, TOP + 12.6, -2);
-  world.add(label);
+  /* 「川崎駅」ラベルはエリアピンのラベルと二重になるため置かない（2026-11-28 描画確認で二重表示を確認） */
 }
 /* 武蔵小杉駅（タワマンの足元） */
 {
