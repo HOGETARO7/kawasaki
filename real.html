@@ -216,7 +216,11 @@ async function loadBoundary() {
         for (let ri = 0; ri < poly.length; ri++) {
           const ring = poly[ri];
           const flat = [];
-          for (const pt of ring) flat.push(pt[0], pt[1], 60);
+          for (const pt of ring) {
+            if (!pt || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) continue;
+            flat.push(pt[0], pt[1], 60);
+          }
+          if (flat.length < 6) continue;
           ds.entities.add({
             polyline: {
               positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
@@ -228,7 +232,11 @@ async function loadBoundary() {
         }
         const outer = poly[0];
         const flat2 = [];
-        for (const pt of outer) flat2.push(pt[0], pt[1]);
+        for (const pt of outer) {
+          if (!pt || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) continue;
+          flat2.push(pt[0], pt[1]);
+        }
+        if (flat2.length < 6) continue;
         ds.entities.add({
           polygon: {
             hierarchy: new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(flat2)),
