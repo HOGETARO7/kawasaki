@@ -265,7 +265,8 @@ async function loadBoundary() {
     boundaryDs = ds;
     viewer.dataSources.add(ds);
     for (const w of WARD_LABELS) {
-      boundaryLabels.push(viewer.entities.add({
+      /* ラベルも境界データソースに入れる（viewer.entities 側のラベルは show 切替で文字が復帰しない不具合が公開確認で再現したため、トグルはデータソース一本に統一） */
+      boundaryLabels.push(ds.entities.add({
         name: w.name,
         position: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, 420),
         label: { text: w.name, font: "bold 15px sans-serif", fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString("#bf360c"), outlineWidth: 4, style: Cesium.LabelStyle.FILL_AND_OUTLINE, showBackground: false, disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 9000), scaleByDistance: new Cesium.NearFarScalar(1500, 1.15, 9000, 0.75) }
@@ -279,7 +280,6 @@ async function loadBoundary() {
 document.getElementById("boundaryToggle").addEventListener("change", (ev) => {
   const show = ev.target.checked;
   if (boundaryDs) boundaryDs.show = show;
-  for (const l of boundaryLabels) l.show = show;
 });
 
 (async () => { await initCamera(); loadBoundary(); await loadTilesets(); })();
