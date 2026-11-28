@@ -811,9 +811,33 @@ const crossingLightsK = [];
 /* メインストリートを走る車 */
 function makeCarK(color) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.4 });
-  g.add(box(2.2, 0.62, 1.1, mat, 0, 0.55, 0));
-  g.add(box(1.2, 0.5, 1.0, new THREE.MeshStandardMaterial({ color: 0xdfeef8, roughness: 0.2 }), -0.1, 1.05, 0));
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.35 });
+  const glassM = new THREE.MeshStandardMaterial({ color: 0x2c3e46, roughness: 0.12, metalness: 0.4 });
+  const darkM = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.8 });
+  g.add(box(2.3, 0.55, 1.15, mat, 0, 0.52, 0));
+  g.add(box(2.34, 0.16, 1.17, darkM, 0, 0.3, 0));
+  g.add(box(1.15, 0.48, 1.02, glassM, -0.15, 1.03, 0));
+  g.add(box(1.02, 0.07, 0.96, mat, -0.15, 1.3, 0));
+  const tireG = new THREE.CylinderGeometry(0.21, 0.21, 0.15, 12);
+  const hubG = new THREE.CylinderGeometry(0.1, 0.1, 0.16, 10);
+  const hubM = new THREE.MeshStandardMaterial({ color: 0xb9bcbe, roughness: 0.3, metalness: 0.7 });
+  [[0.78, 0.56], [0.78, -0.56], [-0.78, 0.56], [-0.78, -0.56]].forEach(([wx, wz]) => {
+    const t = new THREE.Mesh(tireG, darkM);
+    t.rotation.x = Math.PI / 2;
+    t.position.set(wx, 0.21, wz);
+    g.add(t);
+    const h = new THREE.Mesh(hubG, hubM);
+    h.rotation.x = Math.PI / 2;
+    h.position.set(wx, 0.21, wz);
+    g.add(h);
+  });
+  const hlM = new THREE.MeshStandardMaterial({ color: 0xfff2cc, emissive: 0xffedb5, emissiveIntensity: 1.1 });
+  const tlM = new THREE.MeshStandardMaterial({ color: 0x881111, emissive: 0xff3b30, emissiveIntensity: 0.8 });
+  [0.33, -0.33].forEach(lz => {
+    g.add(box(0.06, 0.11, 0.3, hlM, 1.16, 0.64, lz, false));
+    g.add(box(0.06, 0.11, 0.3, tlM, -1.16, 0.64, lz, false));
+  });
+  [0.58, -0.58].forEach(mz => g.add(box(0.09, 0.1, 0.14, mat, 0.42, 1.06, mz, false)));
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return g;
 }
@@ -1138,6 +1162,43 @@ domeK(38, 12, 7, 0x69a657);
     }
   }
 }
+
+
+/* ================= 住宅のバリエーション（パレットはミニオン生成・検証済み） ================= */
+const HOUSE_PALETTE = [
+  { wall: "#F5F5DC", roof: "#8B4513", type: "gable" }, { wall: "#D2B48C", roof: "#696969", type: "hip" },
+  { wall: "#F0FFF0", roof: "#A0522D", type: "gable" }, { wall: "#D3D3D3", roof: "#5A5245", type: "flat" },
+  { wall: "#FAF0E6", roof: "#795548", type: "gable" }, { wall: "#B0C4DE", roof: "#2F4F4F", type: "hip" },
+  { wall: "#F5F5DC", roof: "#5D4037", type: "gable" }, { wall: "#E0E0E0", roof: "#3A4A63", type: "hip" },
+  { wall: "#FAF0E6", roof: "#8D6E63", type: "gable" }, { wall: "#A9A9A9", roof: "#212121", type: "hip" },
+  { wall: "#F5F5DC", roof: "#795548", type: "flat" }, { wall: "#D2B48C", roof: "#4682B4", type: "gable" }
+];
+function paletteHouse(x, z, base, spec, s) {
+  const g = new THREE.Group();
+  const w = 3.6 * s, d = 3.2 * s, h = 2.7 * s;
+  const wallM = new THREE.MeshStandardMaterial({ color: spec.wall, roughness: 0.9 });
+  const roofM = new THREE.MeshStandardMaterial({ color: spec.roof, roughness: 0.85 });
+  g.add(box(w, h, d, wallM, 0, h / 2, 0));
+  if (spec.type === "flat") {
+    g.add(box(w + 0.25, 0.22, d + 0.25, roofM, 0, h + 0.11, 0));
+  } else {
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.76, 1.15 * s, 4), roofM);
+    roof.rotation.y = Math.PI / 4;
+    roof.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d));
+    roof.position.y = h + 0.57 * s;
+    roof.castShadow = true;
+    g.add(roof);
+  }
+  const glassH = new THREE.MeshStandardMaterial({ color: 0x476274, roughness: 0.25, metalness: 0.2 });
+  g.add(box(0.55, 1.05, 0.06, new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 0.8 }), 0.7 * s, 0.55 * s, d / 2 + 0.03, false));
+  g.add(box(0.75, 0.62, 0.06, glassH, -0.8 * s, 1.55 * s, d / 2 + 0.03, false));
+  g.add(box(0.75, 0.62, 0.06, glassH, 0.75 * s, 1.55 * s, d / 2 + 0.03, false));
+  g.position.set(x, base, z);
+  return g;
+}
+[[-40, 17], [-33.5, 17], [-27, 17], [-20.5, 17], [-14, 17]].forEach(([x, z], i) => {
+  world.add(paletteHouse(x, z, TOP + 4.0, HOUSE_PALETTE[(i + 3) % HOUSE_PALETTE.length], [0.97, 1.05, 0.9, 1.1, 1][i % 5]));
+});
 
 /* ================= アニメーション ================= */
 const clock = new THREE.Clock();
