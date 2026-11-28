@@ -248,7 +248,9 @@ const boundaryStatus = document.getElementById("boundaryStatus");
 let boundaryDs = null;
 /* 区名ラベルは Cesium の Label では公開ページで文字が表示されない／トグル復帰で戻らない不具合が続いたため、
    HTMLオーバーレイで描く（2026-11-29 レビュー#29）。位置は毎フレーム実データ重心を画面座標へ投影する。
-   表示距離条件は従来どおりカメラから 9000m 以内のみ。 */
+   表示距離はカメラから 35000m 以内（当初 9000m では初期表示=重心が画面外／市全体表示=上限超過で
+   ラベルが見える高度帯がほぼ無かったことをローカル実測で確認。25000m でも市全体俯瞰で多摩・麻生が
+   斜距離超過で消えたため 35000m に拡大）。 */
 let boundaryShow = true;
 const wardLabelBox = document.getElementById("wardLabels");
 const wardLabelEls = WARD_LABELS.map((w) => {
@@ -260,7 +262,7 @@ const wardLabelEls = WARD_LABELS.map((w) => {
 function updateWardLabels() {
   for (const item of wardLabelEls) {
     if (!boundaryShow || !boundaryDs) { item.el.style.display = "none"; continue; }
-    if (Cesium.Cartesian3.distance(viewer.camera.position, item.pos) > 9000) { item.el.style.display = "none"; continue; }
+    if (Cesium.Cartesian3.distance(viewer.camera.position, item.pos) > 35000) { item.el.style.display = "none"; continue; }
     const win = Cesium.SceneTransforms.wgs84ToWindowCoordinates(viewer.scene, item.pos);
     if (!win) { item.el.style.display = "none"; continue; }
     item.el.style.display = "block";
