@@ -102,28 +102,28 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 /* ================= データ（ピンの3D位置は島の上の相対配置） ================= */
 const AREAS = [
-  { id: "shinyurigaoka", name: "新百合ヶ丘エリア", x: -37, z: -4, labelLift: 4.0, color: 0x3d7a52, spots: [
+  { id: "shinyurigaoka", name: "新百合ヶ丘エリア", x: -37, z: -6.85, labelLift: 4.0, color: 0x3d7a52, spots: [
     { name: "新百合ヶ丘駅 南口デッキ", kind: "mark", note: "小田急線の集合点", query: "新百合ヶ丘駅 神奈川県川崎市麻生区" },
     { name: "新百合ヶ丘エルミロード", kind: "facility", note: "駅前。カフェあり", query: "新百合ヶ丘エルミロード 神奈川県川崎市麻生区上麻生1-4-1" },
     { name: "イオンスタイル新百合ヶ丘", kind: "facility", note: "駅南側。フードコートで待てる", query: "イオンスタイル新百合ヶ丘 神奈川県川崎市麻生区上麻生1-19" }
   ]},
-  { id: "noborito", name: "登戸エリア", x: -28, z: -7.1, labelDx: -3.0, color: 0xc26a2d, spots: [
+  { id: "noborito", name: "登戸エリア", x: -28, z: -13.05, labelDx: -3.0, color: 0xc26a2d, spots: [
     { name: "登戸駅 改札前（ドラえもん像）", kind: "mark", note: "小田急・JR南武線。駅のドラえもん装飾が目印", query: "登戸駅 神奈川県川崎市多摩区" },
     { name: "藤子・F・不二雄ミュージアム", kind: "facility", note: "日時指定の予約制。時間に余裕がある時用", query: "川崎市 藤子・F・不二雄ミュージアム 神奈川県川崎市多摩区長尾2-8-1", hp: "https://fujiko-museum.com/" }
   ]},
-  { id: "saginuma", name: "鷺沼エリア", x: -16, z: -1.8, labelLift: 4.0, labelDx: 3.0, color: 0x3d7377, spots: [
+  { id: "saginuma", name: "鷺沼エリア", x: -16, z: -2.45, labelLift: 4.0, labelDx: 3.0, color: 0x3d7377, spots: [
     { name: "鷺沼駅 改札前", kind: "mark", note: "田園都市線の集合点", query: "鷺沼駅 神奈川県川崎市宮前区" }
   ]},
-  { id: "mizonokuchi", name: "溝の口エリア", x: -5, z: -3.7, color: 0x3f6d9e, spots: [
+  { id: "mizonokuchi", name: "溝の口エリア", x: -5, z: -6.25, color: 0x3f6d9e, spots: [
     { name: "溝の口駅 改札前", kind: "mark", note: "東急・JR南武線の集合点", query: "溝の口駅 神奈川県川崎市高津区" },
     { name: "ノクティプラザ（マルイファミリー溝口）", kind: "facility", note: "駅前。買い物しながら待てる", query: "ノクティプラザ 神奈川県川崎市高津区溝口1-4-1" }
   ]},
-  { id: "kosugi", name: "武蔵小杉エリア", x: 9, z: -4.6, color: 0x7161a8, spots: [
+  { id: "kosugi", name: "武蔵小杉エリア", x: 9, z: -8.05, color: 0x7161a8, spots: [
     { name: "武蔵小杉駅 東口駅前広場", kind: "mark", note: "東急・JRの乗換え集合に", query: "武蔵小杉駅 神奈川県川崎市中原区" },
     { name: "グランツリー武蔵小杉", kind: "facility", note: "駅東側。カフェ・ベンチ多め", query: "グランツリー武蔵小杉 神奈川県川崎市中原区新丸子東3-1135-1" },
     { name: "武蔵小杉東急スクエア", kind: "facility", note: "駅直結", query: "武蔵小杉東急スクエア 神奈川県川崎市中原区小杉町3-472" }
   ]},
-  { id: "kawasaki", name: "川崎駅エリア", x: 31, z: 0.5, color: 0xc0453e, spots: [
+  { id: "kawasaki", name: "川崎駅エリア", x: 31, z: 2.15, color: 0xc0453e, spots: [
     { name: "JR川崎駅 中央改札前 時計台", kind: "mark", note: "待ち合わせの定番。中央北・中央南改札の目の前", query: "JR川崎駅 神奈川県川崎市川崎区" },
     { name: "ザルツブルクの鐘", kind: "mark", note: "中央改札からラゾーナ方面へ進んだ通路の途中", query: "ザルツブルクの鐘 川崎駅" },
     { name: "ラゾーナ川崎プラザ", kind: "facility", note: "駅西口直結。ルーファ広場・109シネマズ川崎。10:00〜21:00（飲食〜22:00）", query: "ラゾーナ川崎プラザ 神奈川県川崎市幸区堀川町72-1", hp: "https://mitsui-shopping-park.com/lazona-kawasaki/" },
@@ -164,16 +164,21 @@ scene.fog = new THREE.Fog(0xd6ecf7, 200, 430);
   scene.background = new THREE.CanvasTexture(c);
 }
 
-scene.fog = new THREE.Fog(0xd7e5ee, 250, 640);
+scene.fog = new THREE.Fog(0xd7e5ee, 300, 950);
 const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 1000);
-const CAM_HOME = new THREE.Vector3(76, 86, 160); // スケール1.65倍に合わせて後退（旧 62,70,130）
+/* 初期カメラ: 島の幅2倍化（2026-11-28 本人フィードバック対応）に合わせ、スマホ縦画面では島の長軸が
+   視線方向に逃げる東南東からの斜め視点にして、第一画面で島が画面幅いっぱいに収まる位置にする。
+   横画面（PC）は従来の南東視点のまま。 */
+const CAM_HOME = window.innerWidth < window.innerHeight
+  ? new THREE.Vector3(269, 225, 103)
+  : new THREE.Vector3(76, 86, 160);
 camera.position.copy(CAM_HOME);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.minDistance = 35;
-controls.maxDistance = 430;
+controls.maxDistance = 560;
 controls.maxPolarAngle = Math.PI * 0.55;
 controls.target.set(0, 0, 0);
 
@@ -226,7 +231,7 @@ const TOP = 0; // 島の上面の高さ
 
 /* ================= 島の地形 ================= */
 /* 川崎市の形: 北西->南東に細長く、多摩川側(北)へ反るブーメラン形 */
-function bendZ(x) { return -9 * Math.pow(Math.max(0, (56 - x) / 112), 2); }
+function bendZ(x) { return -18 * Math.pow(Math.max(0, (56 - x) / 112), 2); }
 function widthAt(x) {
   const P = [[-56, 12], [-44, 16], [-28, 19], [-8, 21], [12, 22], [32, 24], [48, 25], [56, 24]];
   if (x <= P[0][0]) return P[0][1];
@@ -237,11 +242,11 @@ function widthAt(x) {
 }
 function streetZ(x) {
   const s1 = 1 / (1 + Math.exp(-(x + 18) / 4)), s2 = 1 / (1 + Math.exp((x - 26) / 4));
-  return 5 + bendZ(x) - 5 * s1 * s2;
+  return 11.15 + bendZ(x) - 10 * s1 * s2;
 }
 /* 島の輪郭: 国土数値情報N03(2024)川崎市7区の実境界ユニオンを簡略化し、主軸で回転して等倍スケールした実形（2026-11-28 リアル化）。
    多摩川河口の湾入部のみ、線路・駅配置のため平滑化してある。2026-11-28 18:47回: 南武線（x=14〜48）の北端が実境界の湾入で島外へ最大約3.1はみ出していたため、北縁の平滑化範囲を x=10〜49 へ拡張し、線路北端と北縁の離隔を全区間1.0以上（座標検証済み）にした。[x, z] の点列（北西→北東→南東→南西の順）。 */
-const OUTLINE = [[-53.03, 3.91], [-52.96, 1.18], [-51.19, -2.15], [-49.21, -1.21], [-46.92, -1.82], [-45.66, -0.12], [-40.91, 1.6], [-38.59, 0.5], [-38.4, -0.47], [-41.25, -3.24], [-36.56, -8.46], [-36.88, -10.33], [-35.58, -11.66], [-36.87, -13.19], [-36.5, -14.88], [-34.74, -15.79], [-24.63, -16.24], [-19.29, -14.37], [-6.47, -16.49], [5.59, -13.01], [9.69, -13.66], [16.5, -11.2], [22, -10.9], [27.6, -10.6], [31.62, -10.4], [35.78, -9.8], [37.5, -9.6], [41.66, -9.22], [48.52, -9.0], [48.66, -7.05], [52.68, -1.36], [52.83, 0.33], [51.98, 0.32], [49.68, -0.43], [44.81, -4.89], [45.24, 3.2], [44.77, 4.43], [36.72, 14.2], [32.75, 10.73], [31.54, 11.63], [30.47, 10.84], [23.46, 4.06], [22.36, 0.87], [20.0, 1.72], [18.27, 5.2], [15.07, 4.72], [13.69, 3.83], [12.9, -1.11], [9.56, -1.7], [3.53, -0.38], [0.55, 1.81], [-5.19, 1.42], [-11.93, 3.69], [-14.4, 3.78], [-20.07, -0.26], [-27.78, 0.89], [-28.52, 1.65], [-26.76, 4.5], [-26.85, 8.12], [-29.12, 11.56], [-31.41, 9.24], [-36.54, 8.51], [-37.52, 6.73], [-45.49, 4.96], [-47.93, 3.04], [-50.84, 5.88], [-53.03, 3.91]];
+const OUTLINE = [[-53.03, 8.96], [-52.96, 3.5], [-51.19, -3.15], [-49.21, -1.27], [-46.92, -2.5], [-45.66, 0.91], [-40.91, 4.35], [-38.59, 2.15], [-38.4, 0.21], [-41.25, -5.34], [-36.56, -15.78], [-36.88, -19.52], [-35.58, -22.18], [-36.87, -25.23], [-36.5, -28.62], [-34.74, -30.43], [-24.63, -31.33], [-19.29, -27.59], [-6.47, -31.83], [5.59, -24.88], [9.69, -26.18], [16.5, -21.25], [22, -20.66], [27.6, -20.05], [31.62, -19.66], [35.78, -18.46], [37.5, -18.05], [41.66, -17.3], [48.52, -16.86], [48.66, -12.96], [52.68, -1.58], [52.83, 1.81], [51.98, 1.79], [49.68, 0.29], [44.81, -8.63], [45.24, 7.54], [44.77, 10.0], [36.72, 29.54], [32.75, 22.61], [31.54, 24.41], [30.47, 22.82], [23.46, 9.26], [22.36, 2.88], [20.0, 4.58], [18.27, 11.54], [15.07, 10.58], [13.69, 8.8], [12.9, -1.08], [9.56, -2.25], [3.53, 0.39], [0.55, 4.77], [-5.19, 3.98], [-11.93, 8.53], [-14.4, 8.71], [-20.07, 0.62], [-27.78, 2.92], [-28.52, 4.45], [-26.76, 10.14], [-26.85, 17.38], [-29.12, 24.27], [-31.41, 19.62], [-36.54, 18.16], [-37.52, 14.61], [-45.49, 11.06], [-47.93, 7.22], [-50.84, 12.9], [-53.03, 8.96]];
 function kawasakiShape() {
   const s = new THREE.Shape();
   s.moveTo(OUTLINE[0][0], -OUTLINE[0][1]);
@@ -269,13 +274,13 @@ world.add(island);
 /* 岩の底（逆円錐を横に伸ばす） */
 const underside = new THREE.Mesh(new THREE.ConeGeometry(17, 30, 7), MAT.rock);
 underside.rotation.x = Math.PI;
-underside.scale.set(3.1, 1, 1);
+underside.scale.set(3.1, 1, 1.9);
 underside.position.y = TOP - 14;
 world.add(underside);
 const underside2 = new THREE.Mesh(new THREE.ConeGeometry(10, 18, 6), MAT.rock2);
 underside2.rotation.x = Math.PI;
-underside2.scale.set(2.2, 1, 1);
-underside2.position.set(-16, TOP - 8, 2);
+underside2.scale.set(2.2, 1, 1.6);
+underside2.position.set(-16, TOP - 8, 5.15);
 world.add(underside2);
 
 /* ゾーンの色分け（薄い板を上面に敷く） */
@@ -284,10 +289,10 @@ function zone(x, z, w, d, mat) {
   m.receiveShadow = true;
   world.add(m);
 }
-zone(-27, -7, 18, 12, MAT.forest);   // 北西の丘陵（多摩・麻生）
-zone(-10, -6.5, 18, 13, MAT.suburb);   // 中央の住宅地
-zone(26.5, -0.5, 20, 10, MAT.city);      // 川崎駅周辺の市街地
-zone(41, -3.5, 7, 7, MAT.harbor);    // 南東の港・工業地帯
+zone(-27, -12.85, 18, 24, MAT.forest);   // 北西の丘陵（多摩・麻生）
+zone(-10, -11.85, 18, 26, MAT.suburb);   // 中央の住宅地
+zone(26.5, 0.15, 20, 18, MAT.city);      // 川崎駅周辺の市街地
+zone(41, -5.85, 7, 14, MAT.harbor);    // 南東の港・工業地帯
 
 /* 多摩川（北の縁を流れる帯） */
 const riverTexCanvas = document.createElement("canvas");
@@ -311,7 +316,7 @@ riverTex.wrapS = riverTex.wrapT = THREE.RepeatWrapping;
 riverTex.repeat.set(1, 1);
 /* 多摩川: 実境界の北縁に沿う点列（x, z中心）。南東は河口で海へ抜けるため x=22 まで。
    RIVER_HW は北岸側の半幅（南岸側は線路帯との関係で +2.75 固定）。上流で細く河口へ向けて北へ広げる（レビュー#16）。 */
-const RIVER_PTS = [[-44, 3.1], [-38, -4.2], [-32, -13.3], [-26, -13.5], [-20, -12.0], [-14, -12.6], [-8, -13.6], [-2, -12.6], [4, -10.8], [10, -10.7], [16, -5.0], [22, -3.4]];
+const RIVER_PTS = [[-44, 7.35], [-38, -7.26], [-32, -25.46], [-26, -25.86], [-20, -22.86], [-14, -24.05], [-8, -26.05], [-2, -24.05], [4, -20.46], [10, -20.25], [16, -8.86], [22, -5.65]];
 const RIVER_HW = [2.3, 2.5, 2.9, 2.9, 2.9, 2.9, 2.9, 2.9, 3.0, 3.0, 3.2, 3.6];
 function riverRibbon(zFrom, zTo, mat, y) {
   /* zFrom/zTo は中心からのオフセット範囲（負=北岸側）。点ごとの半幅に比例させる */
@@ -384,12 +389,12 @@ const seaMat = new THREE.MeshStandardMaterial({ color: 0x3a7ca8, map: seaTex, ro
   for (let i = 0; i < 28; i++) {
     const a = (i / 28) * Math.PI * 2;
     const wob = 1 + 0.12 * Math.sin(a * 3 + 1.2) + 0.06 * Math.sin(a * 5 + 0.4);
-    seaPts.push([62 + Math.cos(a) * 13 * wob, -2 + Math.sin(a) * 10 * wob]);
+    seaPts.push([62 + Math.cos(a) * 13 * wob, -2.85 + Math.sin(a) * 19 * wob]);
   }
   function seaLayer(scale, y, mat) {
     const s = new THREE.Shape();
     seaPts.forEach(([px, pz], i) => {
-      const wx = 62 + (px - 62) * scale, wz = -(-2 + (pz + 2) * scale); // Shapeは (x, -z) で作る
+      const wx = 62 + (px - 62) * scale, wz = -(-2.85 + (pz + 2.85) * scale); // Shapeは (x, -z) で作る
       if (i === 0) s.moveTo(wx, wz); else s.lineTo(wx, wz);
     });
     s.closePath();
@@ -443,8 +448,8 @@ function tree(x, z, s = 1) {
   return g;
 }
 const treeSpots = [
-  [-47.6, 0.1], [-44, 3.9], [-37, -6], [-36, 6.9], [-33, -7], [-30, 8], [-26, -9], [-28.3, 7],
-  [-19, -8], [-14, 2], [-9, -9.5], [-3, 0.3], [3, -9], [24, 3.4], [5.5, 0.9], [-46.8, 0.7], [-24.4, -0.9]
+  [-47.6, 1.35], [-44, 8.95], [-37, -10.85], [-36, 14.95], [-33, -12.85], [-30, 17.15], [-26, -16.85], [-28.3, 15.15],
+  [-19, -14.85], [-14, 5.15], [-9, -17.85], [-3, 1.75], [3, -16.85], [24, 7.95], [5.5, -1.5], [-46.8, 2.55], [-24.4, -0.65]
 ];
 treeSpots.forEach(([x, z], i) => world.add(tree(x, z, 0.9 + (i % 4) * 0.18)));
 
@@ -463,14 +468,14 @@ function house(x, z, roofMat) {
   g.rotation.y = (Math.random() - 0.5) * 0.5;
   return g;
 }
-[[-20, -10.5], [-14, 1.6], [-11, -10.5], [-8.5, 0.5], [-4, -10.5], [-25.5, -4.6], [-35, 1], [24, -3.4]].forEach(([x, z], i) =>
+[[-20, -19.85], [-14, 4.35], [-11, -19.85], [-8.5, 2.15], [-4, -19.85], [-25.5, -8.05], [-35, 3.15], [24, -5.65]].forEach(([x, z], i) =>
   world.add(house(x, z, i % 2 ? MAT.roofR : MAT.roofB)));
 
 /* ビル（市街地） */
 const buildingCols = [0xf7ead0, 0xdfe9f2, 0xf6d9c8, 0xe3f0d8, 0xf2e3f0];
 const plinthMatK = new THREE.MeshStandardMaterial({ color: 0x8a8d90, roughness: 0.9 });
 /* 町ビル配置: 実輪郭の内側で線路帯・メイン通り・占有ゾーンを避けて検証したセル（2026-11-28 リアル化） */
-const gridCells = [[-36.2, 4.8], [-32.6, -4.2], [-30.8, 3.0], [-27.2, -7.8], [-21.8, -6.0], [-16.4, -6.0], [-11.0, -6.0]];
+const gridCells = [[-36.2, 10.75], [-32.6, -7.26], [-30.8, 7.15], [-27.2, -14.46], [-21.8, -10.85], [-16.4, -10.85], [-11.0, -10.85]];
 const winMatG = new THREE.MeshStandardMaterial({ color: 0x476274, roughness: 0.3, metalness: 0.15 });
 gridCells.forEach(([bx, bz], i) => {
   const h = 4 + ((i * 7) % 9);
@@ -485,7 +490,7 @@ gridCells.forEach(([bx, bz], i) => {
 /* 細型ビル（中原〜川崎駅間）: 実輪郭ではこの区間が狭く通常ビル(3.6角)が入らないため、線路帯とメイン通りの間の帯に奥行き2.4の細型を2棟だけ置く。
    座標検証(2026-11-28): (-1,-5.5) 線路中心(-8.83)との距離3.33>3.2・通り中心(-2.25)との距離3.25>3.1・四隅とも輪郭内。
    (17,-4.5) 線路中心(-7.94)との距離3.44・通り中心(-1.02)との距離3.48・タワマン2棟目(20.5,-3.5)とはx方向で非重複(棟東端18.5<タワー西端18.6)。 */
-const slimCells = [[-1, -5.5, 6], [17, -4.5, 5]];
+const slimCells = [[-1, -9.85, 6], [17, -7.85, 5]];
 slimCells.forEach(([bx, bz, h], i) => {
   const mat = new THREE.MeshStandardMaterial({ color: buildingCols[(i + 2) % buildingCols.length], roughness: 0.95 });
   world.add(box(3.0, h, 2.4, mat, bx, TOP + 4.0 + h / 2, bz));
@@ -506,7 +511,7 @@ slimCells.forEach(([bx, bz, h], i) => {
   const face = new THREE.Mesh(new THREE.CircleGeometry(1.15, 24), MAT.white);
   face.position.set(0, 10.8, 1.73);
   g.add(face);
-  g.position.set(26, TOP + 4.0, -0.5); // 川崎駅舎(30.5,-2)の西端に寄せた時計台
+  g.position.set(26, TOP + 4.0, 0.15); // 川崎駅舎(30.5,-2)の西端に寄せた時計台
   world.add(g);
 }
 /* 港のクレーンとコンテナ、灯台 */
@@ -519,8 +524,8 @@ function crane(x, z) {
   g.position.set(x, TOP + 4.0, z);
   return g;
 }
-world.add(crane(46, -4));
-world.add(crane(48.5, -3.5));
+world.add(crane(46, -6.85));
+world.add(crane(48.5, -5.85));
 const contCols = [0xd95f4b, 0x4b7dd9, 0x63b85e, 0xf2b13c];
 /* コンテナ置き場（レビュー#20で移設）: 旧列 (x=36.5〜43.1, z=4.5) はメイン通り（streetZ(36〜44)=4.3〜4.8・幅3.2）の
    ど真ん中に載り、車の走行帯とも重なっていた。島内を座標検証した結果、通常サイズの列が入る空き地は無く、
@@ -528,7 +533,7 @@ const contCols = [0xd95f4b, 0x4b7dd9, 0x63b85e, 0xf2b13c];
    （輪郭内・クレーン脚の内側 46.85〜50.15 に収まる・線路帯の南端まで0.45・灯台まで中心距離3.45）。 */
 for (let i = 0; i < 3; i++) {
   const mat = new THREE.MeshStandardMaterial({ color: contCols[i % 4], roughness: 0.9 });
-  world.add(box(2.4, 1.6, 1.8, mat, 48.9, TOP + 4.8 + i * 1.7, -3.5));
+  world.add(box(2.4, 1.6, 1.8, mat, 48.9, TOP + 4.8 + i * 1.7, -5.85));
 }
 {
   const g = new THREE.Group();
@@ -536,7 +541,7 @@ for (let i = 0; i < 3; i++) {
   body.position.y = 3.25; body.castShadow = true;
   const cap = cone(1.5, 1.8, MAT.roofR, 0, 7.4, 0, 10);
   g.add(body, cap);
-  g.position.set(52, TOP + 4.0, -1.8);
+  g.position.set(52, TOP + 4.0, -2.45);
   world.add(g);
 }
 /* 滝（島の縁から落ちる水） */
@@ -565,12 +570,12 @@ function waterfall(x, z, w = 4) {
   world.add(m);
   return m;
 }
-const falls = [waterfall(-30, 12.4), waterfall(36.8, 14.6, 3), waterfall(41, 9.4, 3)];
+const falls = [waterfall(-30, 22.9), waterfall(36.8, 30.2, 3), waterfall(41, 19.8, 3)];
 
 
 /* ================= ディテール追加 ================= */
 /* 武蔵小杉のタワマン群 */
-[[15.8, 2.1, 21], [20.5, -3.5, 17]].forEach(([x, z, h]) => {
+[[15.8, 5.35, 21], [20.5, -5.85, 17]].forEach(([x, z, h]) => {
   const mat = new THREE.MeshStandardMaterial({ color: 0xe9eef2, roughness: 0.6 });
   world.add(box(3.4, h, 3.4, mat, x, TOP + 4.0 + h / 2, z));
   world.add(box(3.8, 0.7, 3.8, MAT.gray, x, TOP + 4.0 + h + 0.3, z));
@@ -582,10 +587,10 @@ const falls = [waterfall(-30, 12.4), waterfall(36.8, 14.6, 3), waterfall(41, 9.4
     new THREE.MeshStandardMaterial({ color: 0xf6e7c8, roughness: 0.5 })
   );
   dome.scale.y = 0.45;
-  dome.position.set(32, TOP + 4.0, 4.75);
+  dome.position.set(32, TOP + 4.0, 10.65);
   dome.castShadow = true;
   world.add(dome);
-  world.add(box(8, 1.6, 6.5, MAT.white, 32, TOP + 4.8, 4.75));
+  world.add(box(8, 1.6, 6.5, MAT.white, 32, TOP + 4.8, 10.65));
 }
 /* 川崎大師（平間寺）: 八角五重塔＋大山門＋参道＋仲見世の商店で境内を作り込む（2026-11-28 レビュー#16、本人指示「もっとリッチに」）。
    配置は座標検証済み: 大山門(32.7,9.5・3.4×1.4)は輪郭内（縁まで0.53）、商店(36.5,12.0)/(41.0,7.0)も輪郭内。
@@ -597,7 +602,7 @@ const falls = [waterfall(-30, 12.4), waterfall(36.8, 14.6, 3), waterfall(41, 9.4
   const tileMat = new THREE.MeshStandardMaterial({ color: 0x3f4a52, roughness: 0.9 });
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a83c, roughness: 0.35, metalness: 0.6 });
   /* 境内の石畳 */
-  world.add(box(6.6, 0.18, 5.6, stoneMat, 37.2, TOP + 4.09, 8.7, false));
+  world.add(box(6.6, 0.18, 5.6, stoneMat, 37.2, TOP + 4.09, 18.55, false));
   /* 八角五重塔: 8角形の塔身＋各層の瓦屋根＋金の九輪 */
   const pagoda = new THREE.Group();
   const base = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.75, 0.55, 8), stoneMat);
@@ -614,7 +619,7 @@ const falls = [waterfall(-30, 12.4), waterfall(36.8, 14.6, 3), waterfall(41, 9.4
   const fin1 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.5, 6), goldMat); fin1.position.y = py + 0.7; pagoda.add(fin1);
   const fin2 = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), goldMat); fin2.position.y = py + 1.15; pagoda.add(fin2);
   const fin3 = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), goldMat); fin3.position.y = py + 1.62; pagoda.add(fin3);
-  pagoda.position.set(37.5, TOP + 4.18, 8.5);
+  pagoda.position.set(37.5, TOP + 4.18, 18.15);
   pagoda.rotation.y = Math.PI / 8;
   world.add(pagoda);
   /* 大山門（西の入口）: 朱の柱＋白壁＋二重の瓦屋根＋扁額 */
@@ -625,12 +630,12 @@ const falls = [waterfall(-30, 12.4), waterfall(36.8, 14.6, 3), waterfall(41, 9.4
   gate.add(box(3.9, 0.42, 1.7, tileMat, 0, 2.72, 0));
   gate.add(box(2.7, 0.34, 1.25, tileMat, 0, 3.28, 0));
   gate.add(box(1.15, 0.55, 0.1, goldMat, 0, 2.05, 0.78, false)); // 扁額
-  gate.position.set(32.7, TOP + 4.0, 9.5);
+  gate.position.set(32.7, TOP + 4.0, 20.15);
   world.add(gate);
   /* 表参道: 門から境内への石畳 */
-  world.add(box(1.9, 0.12, 1.5, stoneMat, 34.55, TOP + 4.06, 9.5, false));
+  world.add(box(1.9, 0.12, 1.5, stoneMat, 34.55, TOP + 4.06, 20.15, false));
   /* 石灯籠（参道の両側） */
-  [[35.6, 8.3], [35.6, 10.7]].forEach(([lx, lz]) => {
+  [[35.6, 17.75], [35.6, 22.55]].forEach(([lx, lz]) => {
     const l = new THREE.Group();
     l.add(box(0.4, 0.18, 0.4, stoneMat, 0, 0.09, 0, false));
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.85, 6), stoneMat); post.position.y = 0.6; l.add(post);
@@ -650,10 +655,16 @@ const falls = [waterfall(-30, 12.4), waterfall(36.8, 14.6, 3), waterfall(41, 9.4
     s.rotation.y = ry;
     world.add(s);
   }
-  sandoShop(36.5, 12.0, 0.15);
-  sandoShop(41.0, 7.0, -0.5);
+  sandoShop(36.5, 25.15, 0.15);
+  sandoShop(41.0, 15.15, -0.5);
 }
 /* 多摩川の橋（二子橋・丸子橋イメージ） */
+function riverZAt(x) {
+  for (let i = 1; i < RIVER_PTS.length; i++) {
+    if (x <= RIVER_PTS[i][0]) { const f = (x - RIVER_PTS[i - 1][0]) / (RIVER_PTS[i][0] - RIVER_PTS[i - 1][0]); return RIVER_PTS[i - 1][1] + (RIVER_PTS[i][1] - RIVER_PTS[i - 1][1]) * f; }
+  }
+  return RIVER_PTS[RIVER_PTS.length - 1][1];
+}
 function bridge(x) {
   const g = new THREE.Group();
   const deck = box(3, 0.5, 15, MAT.gray, 0, 0.6, 0);
@@ -663,7 +674,7 @@ function bridge(x) {
   arch.position.y = 0.6;
   arch.rotation.y = Math.PI / 2;
   g.add(arch);
-  g.position.set(x, TOP + 4.2, -13.2);
+  g.position.set(x, TOP + 4.2, riverZAt(x));
   world.add(g);
 }
 bridge(-27);
@@ -673,7 +684,7 @@ bridge(9);
    離隔(2026-11-28 レビュー#13、shapely検証): 線路帯0.15以上／車の走行帯(通り中心±1.75)0.25以上／細型ビル0.4／小杉駅舎0.5。
    置き場所確保のため、パレット住宅1軒を (3,-5.5) から (-5.2,-5.9) へ移設（そちらの離隔も検証済み）。 */
 {
-  const SX = 2.5, SZ = -5.35;
+  const SX = 2.5, SZ = -9.55;
   const ring = new THREE.Mesh(
     new THREE.CylinderGeometry(1.35, 1.45, 1.15, 18, 1, true),
     new THREE.MeshStandardMaterial({ color: 0xdfe9f2, roughness: 0.8, side: THREE.DoubleSide })
@@ -708,9 +719,9 @@ function road(x, z, w, d) {
   world.add(m);
 }
 for (let x = -42; x < 48; x += 10) { const xm = x + 5; const rm = box(10.4, 0.18, 3.2, roadMat, xm, TOP + 4.02, streetZ(xm), false); rm.rotation.y = -Math.atan((streetZ(xm + 5) - streetZ(xm - 5)) / 10); }            // メイン通り（東西）
-road(24, -2.9, 3, 8.5);              // 川崎駅前の南北通り（線路〜メイン通り）
-road(-14, -5.5, 2.6, 15);
-road(44, -0.5, 2.6, 8);
+road(24, -4.9, 3, 16.8);              // 川崎駅前の南北通り（線路〜メイン通り）
+road(-14, -11, 2.6, 22);
+road(44, 0.15, 2.6, 14);
 /* 横断歩道っぽい白線 */
 for (let i = 0; i < 5; i++) world.add(box(0.5, 0.2, 2.6, MAT.white, 22.6 + i * 0.75, TOP + 4.06, streetZ(23), false));
 
@@ -721,7 +732,7 @@ const railGroup = new THREE.Group();
   
   const railMat = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.35, metalness: 0.7 });
   for (let x = -30; x < 48; x += 4) {
-    const xm = x + 2, zc = -6.5 + bendZ(xm), ang = -Math.atan((bendZ(xm + 2) - bendZ(xm - 2)) / 4);
+    const xm = x + 2, zc = -11.85 + bendZ(xm), ang = -Math.atan((bendZ(xm + 2) - bendZ(xm - 2)) / 4);
     const b = box(4.3, 0.3, 3.4, new THREE.MeshStandardMaterial({ color: 0x9a8f80, roughness: 1 }), xm, TOP + 4.1, zc, false); b.rotation.y = ang; railGroup.add(b);
     for (const dz of [-0.8, 0.8]) { const r = box(4.3, 0.16, 0.22, railMat, xm + dz * Math.sin(ang), TOP + 4.32, zc + dz * Math.cos(ang), false); r.rotation.y = ang; railGroup.add(r); }
     const slp = box(0.7, 0.1, 2.6, MAT.trunk, xm, TOP + 4.22, zc, false); slp.rotation.y = ang; railGroup.add(slp);
@@ -749,7 +760,7 @@ for (let i = 1; i < ODAKYU_PTS.length; i++) ODA_LENS.push(ODA_LENS[i - 1] + Math
   const g = new THREE.Group();
   g.add(box(13, 3.6, 6.5, MAT.white, 0, 1.8, 0));
   g.add(box(14, 0.6, 7.5, MAT.roofB, 0, 3.9, 0));
-  g.position.set(30.5, TOP + 4.2, -2);
+  g.position.set(30.5, TOP + 4.2, -2.85);
   world.add(g);
   /* 「川崎駅」ラベルはエリアピンのラベルと二重になるため置かない（2026-11-28 描画確認で二重表示を確認） */
 }
@@ -758,7 +769,7 @@ for (let i = 1; i < ODAKYU_PTS.length; i++) ODA_LENS.push(ODA_LENS[i - 1] + Math
   const g = new THREE.Group();
   g.add(box(8, 3, 5.5, MAT.white, 0, 1.5, 0));
   g.add(box(9, 0.5, 6.5, MAT.roofR, 0, 3.2, 0));
-  g.position.set(9, TOP + 4.2, -6.5);
+  g.position.set(9, TOP + 4.2, -11.85);
   world.add(g);
 }
 /* 走る電車（南武線E233系イメージの3両編成） */
@@ -818,7 +829,7 @@ const train = new THREE.Group();
   train.add(cA, cB, cC);
   train.add(box(0.55, 1.95, 2.0, darkM, 4.05, 1.75, 0));
   train.add(box(0.55, 1.95, 2.0, darkM, 12.2, 1.75, 0));
-  train.position.set(-28, TOP + 4.35, -6.5 + bendZ(-28));
+  train.position.set(-28, TOP + 4.35, -11.85 + bendZ(-28));
   world.add(train);
 }
 const train2 = train.clone();
@@ -828,11 +839,11 @@ world.add(train2);
    旧サイズでは南端が線路帯の南縁に約0.9掛かり、東側にラ チッタデッラを置く余地も無かったため。 */
 {
   const hall = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, 5.5, 18), new THREE.MeshStandardMaterial({ color: 0xd9c9a8, roughness: 0.7 }));
-  hall.position.set(41, TOP + 6.7, -2);
+  hall.position.set(41, TOP + 6.7, -2.85);
   hall.castShadow = true;
   world.add(hall);
   const roof = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.5, 18), MAT.gray);
-  roof.position.set(41, TOP + 9.7, -2);
+  roof.position.set(41, TOP + 9.7, -2.85);
   world.add(roof);
 }
 /* ラ チッタデッラ（川崎駅東口のイタリア風エンタメ施設）: 本人指示 2026-11-28 20:05、レビュー#17で追加。
@@ -846,7 +857,7 @@ world.add(train2);
   const creamMat = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.9 });
   const brickMat = new THREE.MeshStandardMaterial({ color: 0xb0704f, roughness: 0.95 });
   const glassMatC = new THREE.MeshStandardMaterial({ color: 0x39566b, roughness: 0.25, metalness: 0.3 });
-  world.add(box(4.5, 0.12, 1.55, plazaMat, 40.25, TOP + 4.06, 2.22, false)); // 石畳の広場
+  world.add(box(4.5, 0.12, 1.55, plazaMat, 40.25, TOP + 4.06, 5.59, false)); // 石畳の広場
   const cittaWalls = [ochreMat, creamMat, sienaMat];
   [[38.65, 2.9], [39.85, 3.3], [41.05, 2.6]].forEach(([cx, h], i) => {
     const g = new THREE.Group();
@@ -867,7 +878,7 @@ world.add(train2);
     g.add(box(0.34, 0.5, 0.06, glassMatC, -0.26, h * 0.62, 0.73, false)); // 窓（南面）
     g.add(box(0.34, 0.5, 0.06, glassMatC, 0.26, h * 0.62, 0.73, false));
     const awn = box(1.1, 0.06, 0.5, MAT.roofR, 0, 0.95, 0.85, false); awn.rotation.x = 0.3; g.add(awn); // 日よけ
-    g.position.set(cx, TOP + 4.12, 2.22);
+    g.position.set(cx, TOP + 4.12, 5.59);
     world.add(g);
   });
   /* 時計塔（チッタの目印）: レンガ造り＋時計盤＋ピラミッド屋根。
@@ -885,18 +896,18 @@ world.add(train2);
     const minH = box(0.05, 0.36, 0.02, handMat, 0.09, 5.9, fz + sgn * 0.02, false); minH.rotation.z = -Math.PI / 2 + 0.35; ct.add(minH);
   });
   const ctRoof = cone(0.78, 1.1, MAT.roofB, 0, 7.55, 0, 4); ctRoof.rotation.y = Math.PI / 4; ct.add(ctRoof);
-  ct.position.set(42.05, TOP + 4.12, 2.22);
+  ct.position.set(42.05, TOP + 4.12, 5.59);
   world.add(ct);
 }
 /* 緑を増やす（低木と街路樹） */
 const bushMat = new THREE.MeshStandardMaterial({ color: 0x58a84e, roughness: 1 });
-[[-33, 1.9], [-26, 1.6], [-12, 0.3], [-5, 0.2], [2, 0.7], [18.5, 3.4], [23, 3.6], [30, 5.9], [37, 7.1]].forEach(([x, z], i) => {
+[[-33, 4.95], [-26, 4.35], [-12, 1.75], [-5, 1.55], [2, 2.55], [18.5, 7.95], [23, 8.35], [30, 12.95], [37, 15.35]].forEach(([x, z], i) => {
   const b = new THREE.Mesh(new THREE.SphereGeometry(0.8 + (i % 3) * 0.25, 8, 6), bushMat);
   b.position.set(x, TOP + 4.5, z);
   b.castShadow = false;
   world.add(b);
 });
-[[-44, 0.3], [-36, 2.0], [-28, 2.7], [28, 5.6]].forEach(([tx, tz]) => world.add(tree(tx, tz, 0.75)));
+[[-44, 1.75], [-36, 5.15], [-28, 6.55], [28, 12.35]].forEach(([tx, tz]) => world.add(tree(tx, tz, 0.75)));
 
 /* 電車のアニメーション（往復） */
 (function animateTrain() {
@@ -906,7 +917,7 @@ const bushMat = new THREE.MeshStandardMaterial({ color: 0x58a84e, roughness: 1 }
   const phase = (tt * 3.2) % (span * 2);
   const x = phase < span ? -28 + phase : -28 + (span * 2 - phase);
   const sl = Math.atan((bendZ(x + 1) - bendZ(x - 1)) / 2);
-  train.position.set(x, TOP + 4.35, -6.5 + bendZ(x));
+  train.position.set(x, TOP + 4.35, -11.85 + bendZ(x));
   train.rotation.y = phase < span ? -sl : Math.PI - sl;
   const L = ODA_LENS[ODA_LENS.length - 1];
   const ph2 = (tt * 2.6) % (L * 2);
@@ -1140,7 +1151,7 @@ document.getElementById("resetBtn").addEventListener("click", () => {
 {
   const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 1 });
   for (let x = -28; x <= 46; x += 1.15) {
-    world.add(box(0.55, 0.1, 2.35, sleeperMat, x, TOP + 4.14, -6.5 + bendZ(x), false));
+    world.add(box(0.55, 0.1, 2.35, sleeperMat, x, TOP + 4.14, -11.85 + bendZ(x), false));
   }
 }
 function platformK(x) {
@@ -1150,16 +1161,16 @@ function platformK(x) {
   g.add(box(7.5, 0.18, 2.6, MAT.roofB, 0, 2.9, 0));
   for (const px of [-3.2, 0, 3.2]) g.add(box(0.18, 2.05, 0.18, MAT.gray, px, 1.85, 0.7));
   g.add(box(1.9, 0.85, 0.1, MAT.white, 0, 2.1, -1.15, false));
-  g.position.set(x, TOP + 4.1, -6.5 + bendZ(x) + 2.35);
+  g.position.set(x, TOP + 4.1, -11.85 + bendZ(x) + 2.35);
   world.add(g);
 }
 platformK(9);
 platformK(19);
 const crossingLightsK = [];
 {
-  world.add(box(3.2, 0.12, 3.2, new THREE.MeshStandardMaterial({ color: 0x4c4438, roughness: 1 }), -14, TOP + 4.16, -6.5 + bendZ(-14), false));
+  world.add(box(3.2, 0.12, 3.2, new THREE.MeshStandardMaterial({ color: 0x4c4438, roughness: 1 }), -14, TOP + 4.16, -11.85 + bendZ(-14), false));
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.8 });
-  [[-15.9, -4.2 + bendZ(-14)], [-12.1, -8.8 + bendZ(-14)]].forEach(([x, z]) => {
+  [[-15.9, -9.55 + bendZ(-14)], [-12.1, -14.15 + bendZ(-14)]].forEach(([x, z]) => {
     const g = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.1, 6), poleMat);
     pole.position.y = 1.55;
@@ -1229,7 +1240,7 @@ function personK(x, z, color, ph) {
   world.add(g);
   peopleK.push(g);
 }
-personK(21, 0.8, 0xd95f4b, 0); personK(27, -2.3, 0x4b7dd9, 1.4); personK(6.5, -4.6, 0x63b85e, 2.6); personK(12, -3.4, 0xf2b13c, 3.8); personK(24, 3.5, 0x805ad5, 5.1);
+personK(21, 2.75, 0xd95f4b, 0); personK(27, -3.45, 0x4b7dd9, 1.4); personK(6.5, -8.05, 0x63b85e, 2.6); personK(12, -5.65, 0xf2b13c, 3.8); personK(24, 8.15, 0x805ad5, 5.1);
 /* 武蔵小杉のラベルはエリアピンのラベルと二重になるため置かない（2026-11-28 レビュー#10残課題の解消） */
 /* 鳥の群れ（胴体・頭・くちばし・二段折れの翼） */
 const birdsK = [];
@@ -1340,9 +1351,9 @@ function scatterPoints(count, gen, color, size) {
 }
 const cityLights = scatterPoints(430, () => {
   const r = Math.random();
-  if (r < 0.68) return [-54 + Math.random() * (48 - -54), 4.1 + 0.6 + Math.random() * 5.2, -14 + Math.random() * (16 - -14)];
+  if (r < 0.68) return [-54 + Math.random() * (48 - -54), 4.1 + 0.6 + Math.random() * 5.2, -28 + Math.random() * (30 - -28)];
   if (r < 0.86) return [-54 + Math.random() * (48 - -54), 4.1 + 0.7 + Math.random() * 1.2, 5 + (Math.random() - 0.5) * 2.4];
-  return [24 + (Math.random() - 0.5) * 16, 4.1 + 0.6 + Math.random() * 7.5, 0 + (Math.random() - 0.5) * 12];
+  return [24 + (Math.random() - 0.5) * 16, 4.1 + 0.6 + Math.random() * 7.5, 0 + (Math.random() - 0.5) * 24];
 }, 0xffb45e, 1.35);
 world.add(cityLights);
 const stars = scatterPoints(260, () => {
@@ -1412,7 +1423,7 @@ function kHill(x, z, r, h) {
    空中へ浮いていたため、2026-11-28 レビュー#17で削除した。アンテナ柱（下記）も同じ場所に浮いていたため合わせて削除。
    北西の丘陵感は forest ゾーンと木々で担保する。 */
 const rockMatK = new THREE.MeshStandardMaterial({ color: 0x8d99a6, roughness: 1, flatShading: true });
-[[-40, -2, 1.5], [-31, -12, 1.8], [-46, 4, 1.3]].forEach(([x, z, s]) => {
+[[-40, -2.85, 1.5], [-31, -22.85, 1.8], [-46, 9.15, 1.3]].forEach(([x, z, s]) => {
   const r = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), rockMatK);
   r.position.set(x, TOP + 4.0 + s * 0.5, z);
   r.castShadow = true;
@@ -1421,7 +1432,7 @@ const rockMatK = new THREE.MeshStandardMaterial({ color: 0x8d99a6, roughness: 1,
 /* 旧アンテナ柱（-30,-24）は浮いていた山と一緒にレビュー#17で削除済み */
 /* 貯水タンク・アンテナ・発光サインはタワマン本体の真上に載せる。旧座標 [[13,-10.5,17],[16.5,-4,21],[12.5,-1.5,14]] は
    タワマン移設前の位置で、本体が無い場所に設備だけが浮いて見えたため、レビュー#18で実タワマン2棟の座標へ付け替えた。 */
-[[15.8, 2.1, 21], [20.5, -3.5, 17]].forEach(([x, z, h]) => {
+[[15.8, 5.35, 21], [20.5, -5.85, 17]].forEach(([x, z, h]) => {
   const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.4, 10), MAT.gray);
   tank.position.set(x + 0.9, TOP + 4.0 + h + 1.4, z);
   world.add(tank);
@@ -1467,7 +1478,7 @@ const facadeMatK = new THREE.MeshStandardMaterial({ map: facadeTexK, roughness: 
 /* ================= 建物の作り込み（タワマンのバルコニー） ================= */
 /* バルコニーはタワマン本体（3.4角）の南面(z+1.7)に接して付ける。座標はレビュー#18で実タワマン2棟に一致させた
    （旧座標では本体の無い場所にバルコニーの板だけが浮いていた）。 */
-[[15.8, 2.1, 21], [20.5, -3.5, 17]].forEach(([x, z, h]) => {
+[[15.8, 5.35, 21], [20.5, -5.85, 17]].forEach(([x, z, h]) => {
   for (let y = 3.2; y < h - 1; y += 3.4) {
     world.add(box(3.0, 0.15, 0.95, MAT.white, x, TOP + 4.0 + y, z + 2.15));
     world.add(box(3.0, 0.45, 0.05, MAT.gray, x, TOP + 4.0 + y + 0.28, z + 2.6));
@@ -1488,12 +1499,12 @@ function domeK(x, z, r, color) {
 }
 /* 旧 domeK 3つ（(-30,-22) / (20,-24) / (38,12)）は中心が実輪郭の外にあり、地面の起伏が空中に浮いていたため
    レビュー#17で削除し、輪郭内と確認した中央の1つに置き換えた。 */
-domeK(-2, -1, 4, 0x69a657);
+domeK(-2, -0.85, 4, 0x69a657);
 {
   let gs = 987;
   const grand = () => { gs = (gs * 16807) % 2147483647; return gs / 2147483647; };
   const patchMats = [0x6fae5c, 0x7fae56, 0x8a9a4e, 0x9c8a5a].map(col => new THREE.MeshStandardMaterial({ color: col, roughness: 1 }));
-  const zones = [[-52, -24, -26, 16], [0, 34, -28, -14], [-52, -30, 6, 16]];
+  const zones = [[-52, -24, -30, 22], [0, 34, -31, -18], [-52, -30, 10, 26]];
   /* 地面パッチは OUTLINE の内側にあるものだけ出す（旧実装は範囲矩形が輪郭外まで広がり、パッチが空中に浮くものがあった。レビュー#17） */
   const inOutline = (px, pz) => { let ins = false; for (let a = 0, b = OUTLINE.length - 1; a < OUTLINE.length; b = a++) { const [ax, az] = OUTLINE[a], [bx, bz] = OUTLINE[b]; if ((az > pz) !== (bz > pz) && px < (bx - ax) * (pz - az) / (bz - az) + ax) ins = !ins; } return ins; };
   for (let i = 0; i < 42; i++) {
@@ -1553,7 +1564,7 @@ function paletteHouse(x, z, base, spec, s) {
   g.position.set(x, base, z);
   return g;
 }
-[[-44.5, 2.7], [-9, -6.3], [-5.2, -5.9], [38, 12], [-17, 2.6]].forEach(([x, z], i) => {
+[[-44.5, 6.55], [-9, -11.46], [-5.2, -10.66], [38, 25.15], [-17, 6.35]].forEach(([x, z], i) => {
   world.add(paletteHouse(x, z, TOP + 4.0, HOUSE_PALETTE[(i + 3) % HOUSE_PALETTE.length], [0.97, 1.05, 0.9, 1.1, 1][i % 5]));
 });
 
