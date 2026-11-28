@@ -51,11 +51,12 @@
     position: absolute; z-index: 20; left: 50%; bottom: 14px; transform: translate(-50%, 130%);
     width: min(560px, 94vw); max-height: 52vh; overflow-y: auto; background: var(--panel);
     border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 14px 30px rgba(15,45,85,.35);
-    padding: 14px 16px 10px; transition: transform .35s cubic-bezier(.2,1.4,.4,1), visibility 0s .4s;
-    /* 閉じた状態で下端に帯が見切れる問題への対策: 影ごと確実に隠す（2026-11-28 レビュー#13） */
-    visibility: hidden; pointer-events: none;
+    padding: 14px 16px 10px; transition: transform .35s cubic-bezier(.2,1.4,.4,1);
+    /* 閉じた状態で下端に帯が見切れる問題への対策: visibility でも帯が残ったため、display:none で描画自体を止め、
+       開閉は JS で display を切り替える（2026-11-28 レビュー#13追補） */
+    display: none;
   }
-  .card.open { transform: translate(-50%, 0); visibility: visible; pointer-events: auto; transition: transform .35s cubic-bezier(.2,1.4,.4,1); }
+  .card.open { transform: translate(-50%, 0); }
   .card h2 { margin: 0 26px 8px 0; font-size: 17px; }
   .card .close {
     position: absolute; top: 8px; right: 10px; width: 30px; height: 30px; border-radius: 50%;
@@ -482,7 +483,7 @@ const fallTexCanvas = document.createElement("canvas");
 fallTexCanvas.width = 32; fallTexCanvas.height = 128;
 {
   const g = fallTexCanvas.getContext("2d");
-  g.fillStyle = "rgba(160,210,250,0.55)"; g.fillRect(0, 0, 32, 128);
+  g.fillStyle = "rgba(140,200,245,0.78)"; g.fillRect(0, 0, 32, 128);
   g.fillStyle = "rgba(255,255,255,0.75)";
   for (let i = 0; i < 10; i++) g.fillRect((i * 29) % 32, (i * 37) % 128, 3, 26);
 }
@@ -503,7 +504,7 @@ function waterfall(x, z, w = 4) {
   world.add(m);
   return m;
 }
-const falls = [waterfall(-30, 12.4), waterfall(36, 14.2, 5), waterfall(41, 9.4, 3)];
+const falls = [waterfall(-30, 12.4), waterfall(36.8, 14.6, 3), waterfall(41, 9.4, 3)];
 
 
 /* ================= ディテール追加 ================= */
@@ -902,9 +903,13 @@ function openCard(area) {
     (s.hp ? '<a target="_blank" rel="noopener" href="' + s.hp + '">公式サイト</a>　' : "") +
     '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.query) + '">Googleマップで開く</a></div>'
   ).join("");
-  card.classList.add("open");
+  card.style.display = "block";
+  requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("open")));
 }
-document.getElementById("cardClose").addEventListener("click", () => card.classList.remove("open"));
+document.getElementById("cardClose").addEventListener("click", () => {
+  card.classList.remove("open");
+  setTimeout(() => { if (!card.classList.contains("open")) card.style.display = "none"; }, 400);
+});
 document.getElementById("resetBtn").addEventListener("click", () => {
   camera.position.copy(CAM_HOME);
   controls.target.set(0, 0, 0);
