@@ -5,3 +5,6 @@
 
 - 技術: Three.js（OrbitControls）単一HTML
 - 主な見どころ: 南武線イメージの走る電車、踏切の点滅、多摩川、川崎の港、武蔵小杉のタワマン、羽田の小島と飛行機
+
+## 指南書
+作成手順と品質レビューは藤岡リポジトリの指南書に共通化してあります: https://github.com/HOGETARO7/fujioka-machi-map/blob/main/GUIDE.md
