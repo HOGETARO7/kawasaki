@@ -363,16 +363,18 @@ const seaTexCanvas = document.createElement("canvas");
 seaTexCanvas.width = 256; seaTexCanvas.height = 256;
 {
   const g = seaTexCanvas.getContext("2d");
-  g.fillStyle = "#eef3f5"; g.fillRect(0, 0, 256, 256);
+  /* 地は中間調にする: 白地に白い波筋だと材質色との乗算後にコントラストが消え、波が見えなかった（レビュー#22で根本修正）。
+     地=中間グレー、白筋=明、濃筋=暗 の3階調で描き、乗算後も明暗が残るようにする。 */
+  g.fillStyle = "#8fa9b8"; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 46; i++) {
     const y = (i * 37) % 256, x = (i * 61) % 256, len = 18 + (i % 4) * 9;
-    g.strokeStyle = i % 3 === 0 ? "rgba(30,75,110,0.65)" : "rgba(255,255,255,0.95)";
-    g.lineWidth = i % 3 === 0 ? 4.5 : 3.2;
+    g.strokeStyle = i % 3 === 0 ? "rgba(18,48,78,0.85)" : "rgba(255,255,255,1.0)";
+    g.lineWidth = i % 3 === 0 ? 5 : 4;
     g.beginPath(); g.moveTo(x, y);
     g.quadraticCurveTo(x + len / 2, y - 3, x + len, y); g.stroke();
   }
   for (let i = 0; i < 900; i++) {
-    g.fillStyle = "rgba(60,110,145,0.18)";
+    g.fillStyle = "rgba(40,80,110,0.28)";
     g.fillRect((i * 97) % 256, (i * 57) % 256, 2, 2);
   }
 }
@@ -692,15 +694,23 @@ bridge(9);
   ring.position.set(SX, TOP + 4.55, SZ);
   ring.castShadow = true;
   world.add(ring);
-  const pitch = new THREE.Mesh(new THREE.CircleGeometry(0.92, 18), MAT.leaf);
+  const pitch = new THREE.Mesh(new THREE.CircleGeometry(0.82, 18), new THREE.MeshStandardMaterial({ color: 0x49a04f, roughness: 1 }));
   pitch.rotation.x = -Math.PI / 2;
-  pitch.position.set(SX, TOP + 4.12, SZ);
+  pitch.position.set(SX, TOP + 4.15, SZ);
   world.add(pitch);
-  /* トラック（赤茶のリング）: 緑一色だと地面と同化して判別できないため（2026-11-28 描画確認の所見） */
-  const track = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.34, 24), new THREE.MeshStandardMaterial({ color: 0xa34d33, roughness: 1 }));
+  /* トラック（赤茶のリング）: 緑一色だと地面と同化して判別できないため（2026-11-28 描画確認の所見）。
+     レビュー#22: 幅を広げ色を濃くし、白いレーン線3本を入れて通常ズームでも陸上トラックとして読めるようにした。 */
+  const track = new THREE.Mesh(new THREE.RingGeometry(0.82, 1.38, 24), new THREE.MeshStandardMaterial({ color: 0x9e3d1e, roughness: 1 }));
   track.rotation.x = -Math.PI / 2;
-  track.position.set(SX, TOP + 4.16, SZ);
+  track.position.set(SX, TOP + 4.19, SZ);
   world.add(track);
+  const laneMat = new THREE.MeshStandardMaterial({ color: 0xf2ede2, roughness: 0.9 });
+  for (const lr of [0.96, 1.10, 1.24]) {
+    const lane = new THREE.Mesh(new THREE.RingGeometry(lr, lr + 0.035, 24), laneMat);
+    lane.rotation.x = -Math.PI / 2;
+    lane.position.set(SX, TOP + 4.21, SZ);
+    world.add(lane);
+  }
   /* 照明塔4基（等々力の夜景の目印）。ポール位置は中心から対角±0.88で、フットプリント半径1.35の内側に収まる */
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x8a929c, roughness: 0.6, metalness: 0.4 });
   const lampMat = new THREE.MeshStandardMaterial({ color: 0xf5f2df, roughness: 0.4, emissive: 0x555038, emissiveIntensity: 0.4 });
