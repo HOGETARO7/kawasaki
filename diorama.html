@@ -99,28 +99,28 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 /* ================= データ（ピンの3D位置は島の上の相対配置） ================= */
 const AREAS = [
-  { id: "shinyurigaoka", name: "新百合ヶ丘エリア", x: -40, z: 1, color: 0x2f855a, spots: [
+  { id: "shinyurigaoka", name: "新百合ヶ丘エリア", x: -40, z: -5.6, color: 0x3d7a52, spots: [
     { name: "新百合ヶ丘駅 南口デッキ", kind: "mark", note: "小田急線の集合点", query: "新百合ヶ丘駅 神奈川県川崎市麻生区" },
     { name: "新百合ヶ丘エルミロード", kind: "facility", note: "駅前。カフェあり", query: "新百合ヶ丘エルミロード 神奈川県川崎市麻生区上麻生1-4-1" },
     { name: "イオンスタイル新百合ヶ丘", kind: "facility", note: "駅南側。フードコートで待てる", query: "イオンスタイル新百合ヶ丘 神奈川県川崎市麻生区上麻生1-19" }
   ]},
-  { id: "noborito", name: "登戸エリア", x: -28, z: -2, color: 0xdd6b20, spots: [
+  { id: "noborito", name: "登戸エリア", x: -28, z: -7.1, color: 0xc26a2d, spots: [
     { name: "登戸駅 改札前（ドラえもん像）", kind: "mark", note: "小田急・JR南武線。駅のドラえもん装飾が目印", query: "登戸駅 神奈川県川崎市多摩区" },
     { name: "藤子・F・不二雄ミュージアム", kind: "facility", note: "日時指定の予約制。時間に余裕がある時用", query: "川崎市 藤子・F・不二雄ミュージアム 神奈川県川崎市多摩区長尾2-8-1", hp: "https://fujiko-museum.com/" }
   ]},
-  { id: "saginuma", name: "鷺沼エリア", x: -16, z: 2, color: 0x2c7a7b, spots: [
+  { id: "saginuma", name: "鷺沼エリア", x: -16, z: -1.8, color: 0x3d7377, spots: [
     { name: "鷺沼駅 改札前", kind: "mark", note: "田園都市線の集合点", query: "鷺沼駅 神奈川県川崎市宮前区" }
   ]},
-  { id: "mizonokuchi", name: "溝の口エリア", x: -5, z: -1, color: 0x2b6cb0, spots: [
+  { id: "mizonokuchi", name: "溝の口エリア", x: -5, z: -3.7, color: 0x3f6d9e, spots: [
     { name: "溝の口駅 改札前", kind: "mark", note: "東急・JR南武線の集合点", query: "溝の口駅 神奈川県川崎市高津区" },
     { name: "ノクティプラザ（マルイファミリー溝口）", kind: "facility", note: "駅前。買い物しながら待てる", query: "ノクティプラザ 神奈川県川崎市高津区溝口1-4-1" }
   ]},
-  { id: "kosugi", name: "武蔵小杉エリア", x: 9, z: -3, color: 0x805ad5, spots: [
+  { id: "kosugi", name: "武蔵小杉エリア", x: 9, z: -4.6, color: 0x7161a8, spots: [
     { name: "武蔵小杉駅 東口駅前広場", kind: "mark", note: "東急・JRの乗換え集合に", query: "武蔵小杉駅 神奈川県川崎市中原区" },
     { name: "グランツリー武蔵小杉", kind: "facility", note: "駅東側。カフェ・ベンチ多め", query: "グランツリー武蔵小杉 神奈川県川崎市中原区新丸子東3-1135-1" },
     { name: "武蔵小杉東急スクエア", kind: "facility", note: "駅直結", query: "武蔵小杉東急スクエア 神奈川県川崎市中原区小杉町3-472" }
   ]},
-  { id: "kawasaki", name: "川崎駅エリア", x: 31, z: 1, color: 0xe53e3e, spots: [
+  { id: "kawasaki", name: "川崎駅エリア", x: 31, z: 0.5, color: 0xc0453e, spots: [
     { name: "JR川崎駅 中央改札前 時計台", kind: "mark", note: "待ち合わせの定番。中央北・中央南改札の目の前", query: "JR川崎駅 神奈川県川崎市川崎区" },
     { name: "ザルツブルクの鐘", kind: "mark", note: "中央改札からラゾーナ方面へ進んだ通路の途中", query: "ザルツブルクの鐘 川崎駅" },
     { name: "ラゾーナ川崎プラザ", kind: "facility", note: "駅西口直結。ルーファ広場・109シネマズ川崎。10:00〜21:00（飲食〜22:00）", query: "ラゾーナ川崎プラザ 神奈川県川崎市幸区堀川町72-1", hp: "https://mitsui-shopping-park.com/lazona-kawasaki/" },
@@ -151,29 +151,30 @@ scene.fog = new THREE.Fog(0xd6ecf7, 200, 430);
   c.width = 4; c.height = 512;
   const g = c.getContext("2d");
   const grad = g.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0, "#5ea9dd");
-  grad.addColorStop(0.55, "#9fd3ee");
-  grad.addColorStop(1, "#eef9ff");
+  grad.addColorStop(0, "#79a8cc");
+  grad.addColorStop(0.55, "#b8d4e8");
+  grad.addColorStop(1, "#eef4f8");
   g.fillStyle = grad;
   g.fillRect(0, 0, 4, 512);
   scene.background = new THREE.CanvasTexture(c);
 }
 
+scene.fog = new THREE.Fog(0xd7e5ee, 200, 520);
 const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 1000);
-const CAM_HOME = new THREE.Vector3(46, 52, 96);
+const CAM_HOME = new THREE.Vector3(62, 70, 130);
 camera.position.copy(CAM_HOME);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.minDistance = 35;
-controls.maxDistance = 240;
+controls.maxDistance = 340;
 controls.maxPolarAngle = Math.PI * 0.55;
 controls.target.set(0, 0, 0);
 
-const hemi = new THREE.HemisphereLight(0xd8ecff, 0x6a9a5f, 0.95);
+const hemi = new THREE.HemisphereLight(0xd8ecff, 0x7a8a6f, 0.85);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff2d8, 1.6);
+const sun = new THREE.DirectionalLight(0xfff2d8, 1.35);
 sun.position.set(60, 90, 40);
 sun.castShadow = true;
 sun.shadow.camera.left = -90; sun.shadow.camera.right = 90;
@@ -182,21 +183,21 @@ sun.shadow.mapSize.set(1024, 1024);
 scene.add(sun);
 
 const MAT = {
-  grass:  new THREE.MeshStandardMaterial({ color: 0x77c25e, roughness: 1 }),
-  forest: new THREE.MeshStandardMaterial({ color: 0x4da34e, roughness: 1 }),
-  suburb: new THREE.MeshStandardMaterial({ color: 0x9ed07e, roughness: 1 }),
-  city:   new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 1 }),
+  grass:  new THREE.MeshStandardMaterial({ color: 0x6f9e57, roughness: 1 }),
+  forest: new THREE.MeshStandardMaterial({ color: 0x4c7a4f, roughness: 1 }),
+  suburb: new THREE.MeshStandardMaterial({ color: 0xa8bd8d, roughness: 1 }),
+  city:   new THREE.MeshStandardMaterial({ color: 0xd9d2c2, roughness: 1 }),
   harbor: new THREE.MeshStandardMaterial({ color: 0xb9c0c7, roughness: 1 }),
   rock:   new THREE.MeshStandardMaterial({ color: 0x9a7d63, roughness: 1, flatShading: true }),
   rock2:  new THREE.MeshStandardMaterial({ color: 0x7d6650, roughness: 1, flatShading: true }),
-  water:  new THREE.MeshStandardMaterial({ color: 0x3f9be0, roughness: 0.35, metalness: 0.1 }),
+  water:  new THREE.MeshStandardMaterial({ color: 0x3a7ca8, roughness: 0.35, metalness: 0.1 }),
   trunk:  new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 1 }),
-  leaf:   new THREE.MeshStandardMaterial({ color: 0x3f9e4d, roughness: 1 }),
-  leaf2:  new THREE.MeshStandardMaterial({ color: 0x63b85e, roughness: 1 }),
+  leaf:   new THREE.MeshStandardMaterial({ color: 0x4a7d46, roughness: 1 }),
+  leaf2:  new THREE.MeshStandardMaterial({ color: 0x6d9c5f, roughness: 1 }),
   white:  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 }),
-  roofR:  new THREE.MeshStandardMaterial({ color: 0xd95f4b, roughness: 1 }),
-  roofB:  new THREE.MeshStandardMaterial({ color: 0x4b7dd9, roughness: 1 }),
-  tower:  new THREE.MeshStandardMaterial({ color: 0xf2e3c2, roughness: 0.9 }),
+  roofR:  new THREE.MeshStandardMaterial({ color: 0xa85744, roughness: 1 }),
+  roofB:  new THREE.MeshStandardMaterial({ color: 0x5b7186, roughness: 1 }),
+  tower:  new THREE.MeshStandardMaterial({ color: 0xe3d7bd, roughness: 0.9 }),
   gray:   new THREE.MeshStandardMaterial({ color: 0x5b6b7a, roughness: 0.9 })
 };
 function box(w, h, d, mat, x, y, z, shadow = true) {
@@ -215,9 +216,31 @@ function cone(r, h, mat, x, y, z, seg = 4) {
 /* 島全体をゆっくり浮遊させるグループ */
 const world = new THREE.Group();
 scene.add(world);
+world.scale.set(1.35, 1.35, 1.35);
 const TOP = 0; // 島の上面の高さ
 
 /* ================= 島の地形 ================= */
+/* 川崎市の形: 北西->南東に細長く、多摩川側(北)へ反るブーメラン形 */
+function bendZ(x) { return -9 * Math.pow(Math.max(0, (56 - x) / 112), 2); }
+function widthAt(x) {
+  const P = [[-56, 12], [-44, 16], [-28, 19], [-8, 21], [12, 22], [32, 24], [48, 25], [56, 24]];
+  if (x <= P[0][0]) return P[0][1];
+  for (let i = 1; i < P.length; i++) {
+    if (x <= P[i][0]) { const f = (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0]); return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f; }
+  }
+  return P[P.length - 1][1];
+}
+function kawasakiShape() {
+  const s = new THREE.Shape();
+  const pts = [];
+  for (let x = -56; x <= 56; x += 8) pts.push([x, bendZ(x) - widthAt(x) / 2]);
+  pts.push([59, bendZ(56) + 1]);
+  for (let x = 56; x >= -56; x -= 8) pts.push([x, bendZ(x) + widthAt(x) / 2 + ((x >= 40 && x <= 48) ? 5 : 0)]);
+  s.moveTo(pts[0][0], -pts[0][1]);
+  for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], -pts[i][1]);
+  s.closePath();
+  return s;
+}
 function islandShape(len, wid) {
   const s = new THREE.Shape();
   const hl = len / 2, hw = wid / 2;
@@ -228,7 +251,7 @@ function islandShape(len, wid) {
   s.quadraticCurveTo(0, -hw - 4, -hl + 8, -hw);
   return s;
 }
-const islandGeo = new THREE.ExtrudeGeometry(islandShape(112, 30), { depth: 4, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 1.6, bevelSegments: 2 });
+const islandGeo = new THREE.ExtrudeGeometry(kawasakiShape(), { depth: 4, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 1.6, bevelSegments: 2 });
 islandGeo.rotateX(-Math.PI / 2);
 const island = new THREE.Mesh(islandGeo, MAT.grass);
 island.position.y = TOP - 0.3;
@@ -253,10 +276,10 @@ function zone(x, z, w, d, mat) {
   m.receiveShadow = true;
   world.add(m);
 }
-zone(-38, 0, 26, 24, MAT.forest);   // 北西の丘陵（多摩・麻生）
-zone(-12, 0, 26, 25, MAT.suburb);   // 中央の住宅地
-zone(24, 0, 30, 25, MAT.city);      // 川崎駅周辺の市街地
-zone(46, 0, 13, 22, MAT.harbor);    // 南東の港・工業地帯
+zone(-38, bendZ(-38), 26, 20, MAT.forest);   // 北西の丘陵（多摩・麻生）
+zone(-12, bendZ(-12), 26, 21, MAT.suburb);   // 中央の住宅地
+zone(24, bendZ(24), 30, 22, MAT.city);      // 川崎駅周辺の市街地
+zone(47, bendZ(47), 14, 24, MAT.harbor);    // 南東の港・工業地帯
 
 /* 多摩川（北の縁を流れる帯） */
 const riverTexCanvas = document.createElement("canvas");
@@ -270,10 +293,23 @@ riverTexCanvas.width = 256; riverTexCanvas.height = 32;
 const riverTex = new THREE.CanvasTexture(riverTexCanvas);
 riverTex.wrapS = riverTex.wrapT = THREE.RepeatWrapping;
 riverTex.repeat.set(6, 1);
-const river = new THREE.Mesh(new THREE.PlaneGeometry(104, 5.5), new THREE.MeshStandardMaterial({ map: riverTex, roughness: 0.3 }));
-river.rotation.x = -Math.PI / 2;
-river.rotation.z = 0.045;
-river.position.set(-2, TOP + 3.95, -13.2);
+riverTex.repeat.set(1, 1);
+const riverGeo = new THREE.BufferGeometry();
+{
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= 18; i++) {
+    const x = -54 + i * 6, zc = bendZ(x) - 11.2;
+    pos.push(x, 0, zc - 2.75, x, 0, zc + 2.75);
+    uv.push(i * 0.9, 0, i * 0.9, 1);
+    if (i < 18) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  riverGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  riverGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  riverGeo.setIndex(idx);
+  riverGeo.computeVertexNormals();
+}
+const river = new THREE.Mesh(riverGeo, new THREE.MeshStandardMaterial({ map: riverTex, roughness: 0.3, side: THREE.DoubleSide }));
+river.position.y = TOP + 3.95;
 world.add(river);
 
 /* 海（港の先） */
@@ -494,30 +530,49 @@ function road(x, z, w, d) {
   m.receiveShadow = true;
   world.add(m);
 }
-road(-4, 5, 100, 3.2);            // メイン通り（東西）
-road(24, -1, 3, 22);              // 川崎駅前の南北通り
-road(-14, -1, 2.6, 20);
-road(44, 0, 2.6, 18);
+for (let x = -52; x < 48; x += 10) { const xm = x + 5; const rm = box(10.4, 0.18, 3.2, roadMat, xm, TOP + 4.02, 5 + bendZ(xm), false); rm.rotation.y = -Math.atan((bendZ(xm + 5) - bendZ(xm - 5)) / 10); }            // メイン通り（東西）
+road(24, -1 + bendZ(24), 3, 22);              // 川崎駅前の南北通り
+road(-14, -1 + bendZ(-14), 2.6, 20);
+road(44, bendZ(44), 2.6, 18);
 /* 横断歩道っぽい白線 */
-for (let i = 0; i < 5; i++) world.add(box(0.5, 0.2, 2.6, MAT.white, 22.6 + i * 0.75, TOP + 4.06, 5, false));
+for (let i = 0; i < 5; i++) world.add(box(0.5, 0.2, 2.6, MAT.white, 22.6 + i * 0.75, TOP + 4.06, 5 + bendZ(23), false));
 
 /* 鉄道（南武線・京浜東北線イメージ）：線路と駅と走る電車 */
 const railGroup = new THREE.Group();
 {
-  const ballast = box(104, 0.3, 3.4, new THREE.MeshStandardMaterial({ color: 0x9a8f80, roughness: 1 }), -2, TOP + 4.1, -6.5, false);
-  railGroup.add(ballast);
+  /* 南武線: 多摩川に沿って曲がる線路(セグメント) */
+  
   const railMat = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.35, metalness: 0.7 });
-  railGroup.add(box(104, 0.16, 0.22, railMat, -2, TOP + 4.32, -7.3, false));
-  railGroup.add(box(104, 0.16, 0.22, railMat, -2, TOP + 4.32, -5.7, false));
-  for (let x = -52; x <= 48; x += 2.2) railGroup.add(box(0.7, 0.1, 2.6, MAT.trunk, x, TOP + 4.22, -6.5, false));
+  for (let x = -52; x < 48; x += 4) {
+    const xm = x + 2, zc = -6.5 + bendZ(xm), ang = -Math.atan((bendZ(xm + 2) - bendZ(xm - 2)) / 4);
+    const b = box(4.3, 0.3, 3.4, new THREE.MeshStandardMaterial({ color: 0x9a8f80, roughness: 1 }), xm, TOP + 4.1, zc, false); b.rotation.y = ang; railGroup.add(b);
+    for (const dz of [-0.8, 0.8]) { const r = box(4.3, 0.16, 0.22, railMat, xm + dz * Math.sin(ang), TOP + 4.32, zc + dz * Math.cos(ang), false); r.rotation.y = ang; railGroup.add(r); }
+    const slp = box(0.7, 0.1, 2.6, MAT.trunk, xm, TOP + 4.22, zc, false); slp.rotation.y = ang; railGroup.add(slp);
+  }
+  
+  
 }
 world.add(railGroup);
+/* 小田急線: 登戸で南武線と交差し、北西-北東を結ぶ */
+const ODAKYU_PTS = [[-54, -2], [-40, -6.2], [-28, -11.56], [-16, -16.5], [-4, -21]];
+const ODA_LENS = [0];
+for (let i = 1; i < ODAKYU_PTS.length; i++) ODA_LENS.push(ODA_LENS[i - 1] + Math.hypot(ODAKYU_PTS[i][0] - ODAKYU_PTS[i - 1][0], ODAKYU_PTS[i][1] - ODAKYU_PTS[i - 1][1]));
+{
+  const odaB = new THREE.MeshStandardMaterial({ color: 0x9a8f80, roughness: 1 });
+  const odaR = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.35, metalness: 0.7 });
+  for (let i = 0; i < ODAKYU_PTS.length - 1; i++) {
+    const ax = ODAKYU_PTS[i][0], az = ODAKYU_PTS[i][1], bx = ODAKYU_PTS[i + 1][0], bz = ODAKYU_PTS[i + 1][1];
+    const mx = (ax + bx) / 2, mz = (az + bz) / 2, len = Math.hypot(bx - ax, bz - az), ang = -Math.atan2(bz - az, bx - ax);
+    const b = box(len + 0.4, 0.3, 3.4, odaB, mx, TOP + 4.1, mz, false); b.rotation.y = ang; world.add(b);
+    for (const dz of [-0.8, 0.8]) { const r = box(len + 0.4, 0.16, 0.22, odaR, mx + dz * Math.sin(ang), TOP + 4.32, mz + dz * Math.cos(ang), false); r.rotation.y = ang; world.add(r); }
+  }
+}
 /* 川崎駅舎 */
 {
   const g = new THREE.Group();
   g.add(box(13, 3.6, 6.5, MAT.white, 0, 1.8, 0));
   g.add(box(14, 0.6, 7.5, MAT.roofB, 0, 3.9, 0));
-  g.position.set(31, TOP + 4.2, -6.5);
+  g.position.set(31, TOP + 4.2, -6.5 + bendZ(31));
   world.add(g);
   const label = makeLabelSprite("川崎駅", "#e53e3e");
   label.scale.set(10, 3.3, 1);
@@ -589,8 +644,11 @@ const train = new THREE.Group();
   train.add(cA, cB, cC);
   train.add(box(0.55, 1.95, 2.0, darkM, 4.05, 1.75, 0));
   train.add(box(0.55, 1.95, 2.0, darkM, 12.2, 1.75, 0));
-  train.position.set(-50, TOP + 4.35, -6.5);
+  train.position.set(-50, TOP + 4.35, -6.5 + bendZ(-50));
   world.add(train);
+const train2 = train.clone();
+train2.position.set(-40, TOP + 4.35, -6.2);
+world.add(train2);
 }
 /* ミューザ川崎（円形のホール） */
 {
@@ -606,13 +664,13 @@ const train = new THREE.Group();
 const bushMat = new THREE.MeshStandardMaterial({ color: 0x58a84e, roughness: 1 });
 for (let i = 0; i < 26; i++) {
   const x = -50 + ((i * 37) % 96);
-  const z = 8.5 + ((i * 13) % 5);
+  const z = 8.5 + ((i * 13) % 5) + bendZ(x);
   const b = new THREE.Mesh(new THREE.SphereGeometry(0.8 + (i % 3) * 0.25, 8, 6), bushMat);
   b.position.set(x, TOP + 4.5, z);
   b.castShadow = false;
   world.add(b);
 }
-for (let i = 0; i < 10; i++) world.add(tree(-48 + i * 4.4, 11.5, 0.75));
+for (let i = 0; i < 10; i++) { const tx = -48 + i * 4.4; world.add(tree(tx, 11.5 + bendZ(tx), 0.75)); }
 
 /* 電車のアニメーション（往復） */
 (function animateTrain() {
@@ -621,8 +679,20 @@ for (let i = 0; i < 10; i++) world.add(tree(-48 + i * 4.4, 11.5, 0.75));
   const span = 46;
   const phase = (tt * 3.2) % (span * 2);
   const x = phase < span ? -50 + phase : -50 + (span * 2 - phase);
-  train.position.x = x;
-  train.rotation.y = phase < span ? 0 : Math.PI;
+  const sl = Math.atan((bendZ(x + 1) - bendZ(x - 1)) / 2);
+  train.position.set(x, TOP + 4.35, -6.5 + bendZ(x));
+  train.rotation.y = phase < span ? -sl : Math.PI - sl;
+  const L = ODA_LENS[ODA_LENS.length - 1];
+  const ph2 = (tt * 2.6) % (L * 2);
+  const s = ph2 < L ? ph2 : L * 2 - ph2;
+  let k = 0;
+  while (k < ODA_LENS.length - 2 && ODA_LENS[k + 1] < s) k++;
+  const segLen = ODA_LENS[k + 1] - ODA_LENS[k];
+  const f = segLen > 0 ? (s - ODA_LENS[k]) / segLen : 0;
+  const ax = ODAKYU_PTS[k][0], az = ODAKYU_PTS[k][1], bx = ODAKYU_PTS[k + 1][0], bz = ODAKYU_PTS[k + 1][1];
+  train2.position.set(ax + (bx - ax) * f, TOP + 4.35, az + (bz - az) * f);
+  const hd = -Math.atan2(bz - az, bx - ax);
+  train2.rotation.y = ph2 < L ? hd : hd + Math.PI;
 })();
 
 /* ================= 羽田の小島 ================= */
@@ -787,7 +857,7 @@ document.getElementById("resetBtn").addEventListener("click", () => {
 {
   const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 1 });
   for (let x = -52; x <= 42; x += 1.15) {
-    world.add(box(0.55, 0.1, 2.35, sleeperMat, x, TOP + 4.14, -6.5, false));
+    world.add(box(0.55, 0.1, 2.35, sleeperMat, x, TOP + 4.14, -6.5 + bendZ(x), false));
   }
 }
 function platformK(x) {
@@ -797,16 +867,16 @@ function platformK(x) {
   g.add(box(7.5, 0.18, 2.6, MAT.roofB, 0, 2.9, 0));
   for (const px of [-3.2, 0, 3.2]) g.add(box(0.18, 2.05, 0.18, MAT.gray, px, 1.85, 0.7));
   g.add(box(1.9, 0.85, 0.1, MAT.white, 0, 2.1, -1.15, false));
-  g.position.set(x, TOP + 4.1, -4.15);
+  g.position.set(x, TOP + 4.1, -6.5 + bendZ(x) + 2.35);
   world.add(g);
 }
 platformK(9);
 platformK(24);
 const crossingLightsK = [];
 {
-  world.add(box(3.2, 0.12, 3.2, new THREE.MeshStandardMaterial({ color: 0x4c4438, roughness: 1 }), -14, TOP + 4.16, -6.5, false));
+  world.add(box(3.2, 0.12, 3.2, new THREE.MeshStandardMaterial({ color: 0x4c4438, roughness: 1 }), -14, TOP + 4.16, -6.5 + bendZ(-14), false));
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.8 });
-  [[-15.9, -4.2], [-12.1, -8.8]].forEach(([x, z]) => {
+  [[-15.9, -4.2 + bendZ(-14)], [-12.1, -8.8 + bendZ(-14)]].forEach(([x, z]) => {
     const g = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.1, 6), poleMat);
     pole.position.y = 1.55;
@@ -876,12 +946,12 @@ function personK(x, z, color, ph) {
   world.add(g);
   peopleK.push(g);
 }
-personK(21, 1.5, 0xd95f4b, 0); personK(27, -2, 0x4b7dd9, 1.4); personK(6.5, -2.5, 0x63b85e, 2.6); personK(12, 2.5, 0xf2b13c, 3.8); personK(31, 3.5, 0x805ad5, 5.1);
+personK(21, 1.5 + bendZ(21), 0xd95f4b, 0); personK(27, -2 + bendZ(27), 0x4b7dd9, 1.4); personK(6.5, -2.5 + bendZ(6.5), 0x63b85e, 2.6); personK(12, 2.5 + bendZ(12), 0xf2b13c, 3.8); personK(31, 3.5 + bendZ(31), 0x805ad5, 5.1);
 /* 武蔵小杉のラベル */
 {
   const s = makeLabelSprite("武蔵小杉", "#2c7a7b");
   s.scale.set(13, 4.2, 1);
-  s.position.set(9, TOP + 12.5, -4);
+  s.position.set(9, TOP + 12.5, -4 + bendZ(9));
   world.add(s);
 }
 /* 鳥の群れ（胴体・頭・くちばし・二段折れの翼） */
@@ -933,8 +1003,10 @@ const birdsK = [];
   const tt = performance.now() / 1000;
   for (const c of carsK) {
     const span = 96, ph = ((tt * 4.0 + c.userData.off * span * 2) % (span * 2));
-    c.position.set(ph < span ? -52 + ph : -52 + (span * 2 - ph), TOP + 4.15, 5 + (c.userData.off > 0.5 ? 0.85 : -0.85));
-    c.rotation.y = ph < span ? 0 : Math.PI;
+    const cx = ph < span ? -52 + ph : -52 + (span * 2 - ph);
+    const sl = Math.atan((bendZ(cx + 1) - bendZ(cx - 1)) / 2);
+    c.position.set(cx, TOP + 4.15, 5 + bendZ(cx) + (c.userData.off > 0.5 ? 0.85 : -0.85));
+    c.rotation.y = ph < span ? -sl : Math.PI - sl;
   }
   for (const g of peopleK) {
     g.position.y = TOP + 4.1 + Math.abs(Math.sin(tt * 5 + g.userData.ph)) * 0.14;
