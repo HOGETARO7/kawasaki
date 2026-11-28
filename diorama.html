@@ -31,7 +31,16 @@
   .hint {
     position: absolute; left: 12px; bottom: 12px; z-index: 10;
     background: rgba(255,255,255,.9); border-radius: 999px;
-    font-size: 11.5px; padding: 5px 13px;
+    font-size: 11.5px; padding: 5px 13px; line-height: 1.45;
+    max-width: calc(100vw - 170px);
+  }
+  @media (max-width: 600px) {
+    .hint {
+      font-size: 10.5px; padding: 5px 11px; border-radius: 14px;
+      max-width: 56vw;
+    }
+    .hint .hint-sep { display: none; }
+    .hint .hint-line { display: block; white-space: nowrap; }
   }
   .reset-btn {
     position: absolute; right: 12px; bottom: 12px; z-index: 10;
@@ -78,7 +87,7 @@
   <span class="ribbon">川崎 待ちマップ 3D</span>
   <div class="sub">空に浮かぶ川崎の島を、ぐるっと回して眺められます</div>
 </div>
-<div class="hint">ドラッグ：回転 ／ ピンチ・ホイール：拡大・縮小 ／ ピンをタップ：スポット表示</div>
+<div class="hint"><span class="hint-line">ドラッグ：回転<span class="hint-sep"> ／ </span></span><span class="hint-line">ピンチ・ホイール：拡大・縮小<span class="hint-sep"> ／ </span></span><span class="hint-line">ピンをタップ：スポット表示</span></div>
 <button class="reset-btn" id="resetBtn">視点をリセット</button>
 <button class="reset-btn" id="nightBtn" style="bottom: 58px;">🌙 夜にする</button>
 <div class="loading" id="loading">島を組み立て中…</div>
@@ -342,7 +351,8 @@ function riverRibbon(zFrom, zTo, mat, y) {
 /* 水面の高さ: 地表は約4.0で、旧値3.95では地形に埋まって川が見えなかった（2026-11-28 描画確認で発覚）。
    ゾーン板の上面4.1より上、線路バラスト上面4.25より下の 4.12 に置く。土手・中洲も追随。 */
 /* fog:false: 遠景では霧で空色に溶けて川が見えなかった（2026-11-28 描画確認で発覚）ため、水面だけ霧を切って濃い青を保つ */
-riverRibbon(-2.75, 2.75, new THREE.MeshStandardMaterial({ map: riverTex, roughness: 0.18, metalness: 0.08, side: THREE.DoubleSide, fog: false }), TOP + 4.12);
+const riverMat = new THREE.MeshStandardMaterial({ map: riverTex, roughness: 0.18, metalness: 0.08, side: THREE.DoubleSide, fog: false, emissive: 0x000000, emissiveIntensity: 0 });
+riverRibbon(-2.75, 2.75, riverMat, TOP + 4.12);
 /* 両岸の土手（砂色の細帯）: 水面の内側に沿わせて「川岸」を読ませる */
 const bankMat = new THREE.MeshStandardMaterial({ color: 0xc9b586, roughness: 1, side: THREE.DoubleSide });
 riverRibbon(-2.75, -2.1, bankMat, TOP + 4.14);
@@ -681,6 +691,7 @@ function bridge(x) {
 }
 bridge(-27);
 bridge(9);
+let stadiumLampMat = null; // 夜間に照明塔を強く光らせるため setNight から参照する
 /* 等々力緑地のスタジアム: 旧位置(11,-4.9・半径2.7)は武蔵小杉駅舎(9,-6.5・8×5.5)と線路帯・メイン通りに重なっていたため、
    座標検証で空きが確認できた線路と通りの間の帯 (2.5,-5.35) へ正式移設し、半径1.35のコンパクトなスタジアムとして作り直した。
    離隔(2026-11-28 レビュー#13、shapely検証): 線路帯0.15以上／車の走行帯(通り中心±1.75)0.25以上／細型ビル0.4／小杉駅舎0.5。
@@ -715,7 +726,8 @@ bridge(9);
   }
   /* 照明塔4基（等々力の夜景の目印）。ポール位置は中心から対角±0.88で、フットプリント半径1.35の内側に収まる */
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x8a929c, roughness: 0.6, metalness: 0.4 });
-  const lampMat = new THREE.MeshStandardMaterial({ color: 0xf5f2df, roughness: 0.4, emissive: 0x555038, emissiveIntensity: 0.4 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xf5f2df, roughness: 0.4, emissive: 0xfff2b0, emissiveIntensity: 0.4 });
+  stadiumLampMat = lampMat;
   for (const [dx, dz] of [[-0.88, -0.88], [0.88, -0.88], [-0.88, 0.88], [0.88, 0.88]]) {
     world.add(box(0.09, 2.6, 0.09, poleMat, SX + dx, TOP + 5.3, SZ + dz, false));
     world.add(box(0.42, 0.22, 0.1, lampMat, SX + dx, TOP + 6.65, SZ + dz, false));
@@ -1602,6 +1614,10 @@ function setNight(on) {
   cityLights.visible = on;
   stars.visible = on;
   if (typeof facadeMat !== "undefined") facadeMat.emissiveIntensity = on ? 0.85 : 0;
+  /* 夜景: 多摩川が黒く沈んで地面と同化していた（2026-11-29 00:17回）ため、水面に弱い青い自発光を持たせる */
+  if (typeof riverMat !== "undefined") { riverMat.emissive.set(on ? 0x1d5f9e : 0x000000); riverMat.emissiveIntensity = on ? 0.6 : 0; }
+  if (typeof seaMat !== "undefined") { seaMat.emissive.set(on ? 0x143d5c : 0x000000); seaMat.emissiveIntensity = on ? 0.35 : 0; }
+  if (typeof stadiumLampMat !== "undefined" && stadiumLampMat) stadiumLampMat.emissiveIntensity = on ? 1.8 : 0.4;
   nightBtn.textContent = on ? "☀️ 昼にする" : "🌙 夜にする";
 }
 nightBtn.addEventListener("click", () => setNight(!isNight));
