@@ -294,7 +294,7 @@ riverTexCanvas.width = 512; riverTexCanvas.height = 64;
 {
   const g = riverTexCanvas.getContext("2d");
   const grad = g.createLinearGradient(0, 0, 0, 64);
-  grad.addColorStop(0, "#2e6ea8"); grad.addColorStop(0.5, "#3f8fd2"); grad.addColorStop(1, "#2e6ea8");
+  grad.addColorStop(0, "#1c5b96"); grad.addColorStop(0.5, "#2f7fc4"); grad.addColorStop(1, "#1c5b96");
   g.fillStyle = grad; g.fillRect(0, 0, 512, 64);
   /* 流れの筋: 白い浅瀬の筋と濃い深みの筋を斜めに流す（2026-11-28 レビュー#16: 幅と流れの強化） */
   for (let i = 0; i < 34; i++) {
@@ -335,11 +335,12 @@ function riverRibbon(zFrom, zTo, mat, y) {
 }
 /* 水面の高さ: 地表は約4.0で、旧値3.95では地形に埋まって川が見えなかった（2026-11-28 描画確認で発覚）。
    ゾーン板の上面4.1より上、線路バラスト上面4.25より下の 4.12 に置く。土手・中洲も追随。 */
-riverRibbon(-2.75, 2.75, new THREE.MeshStandardMaterial({ map: riverTex, roughness: 0.3, side: THREE.DoubleSide }), TOP + 4.12);
+/* fog:false: 遠景では霧で空色に溶けて川が見えなかった（2026-11-28 描画確認で発覚）ため、水面だけ霧を切って濃い青を保つ */
+riverRibbon(-2.75, 2.75, new THREE.MeshStandardMaterial({ map: riverTex, roughness: 0.18, metalness: 0.08, side: THREE.DoubleSide, fog: false }), TOP + 4.12);
 /* 両岸の土手（砂色の細帯）: 水面の内側に沿わせて「川岸」を読ませる */
 const bankMat = new THREE.MeshStandardMaterial({ color: 0xc9b586, roughness: 1, side: THREE.DoubleSide });
-riverRibbon(-2.75, -2.25, bankMat, TOP + 4.14);
-riverRibbon(2.25, 2.75, bankMat, TOP + 4.14);
+riverRibbon(-2.75, -2.1, bankMat, TOP + 4.14);
+riverRibbon(2.1, 2.75, bankMat, TOP + 4.14);
 /* 中洲（多摩川らしい砂州）: 二子橋の下流側に細長い砂地 */
 {
   const bar = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshStandardMaterial({ color: 0xd8c48f, roughness: 1 }));
