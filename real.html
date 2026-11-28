@@ -11,6 +11,8 @@
   *{box-sizing:border-box} html,body{height:100%;margin:0}
   body{font-family:"Hiragino Sans","Yu Gothic UI",sans-serif;color:var(--ink);overflow:hidden;background:#263238}
   #cesium{position:absolute;inset:0}
+  #wardLabels{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+  .ward-label{position:absolute;transform:translate(-50%,-50%);font-weight:700;font-size:15px;color:#fff;white-space:nowrap;letter-spacing:.06em;text-shadow:-1px 0 #bf360c,1px 0 #bf360c,0 -1px #bf360c,0 1px #bf360c,0 2px 6px rgba(0,0,0,.5)}
   .panel{position:absolute;top:12px;left:12px;z-index:10;width:min(340px,92vw);max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
   h1{font-size:16px;margin:0 0 4px} .sub{font-size:11.5px;color:var(--muted);line-height:1.6;margin:0 0 10px}
   h2{font-size:12.5px;margin:14px 0 6px;border-left:4px solid var(--accent);padding-left:7px}
@@ -26,6 +28,7 @@
 </head>
 <body>
 <div id="cesium"></div>
+<div id="wardLabels"></div>
 <div class="panel">
   <h1>川崎まちマップ リアル版</h1>
   <p class="sub">PLATEAU 3D都市モデル＋地理院航空写真による実データ版（v1）。地形はフラット（楕円体）。スポット座標は読み込み時に Nominatim でジオコーディングします（推測座標は使いません）。</p>
@@ -243,20 +246,29 @@ const WARD_LABELS = [
 ];
 const boundaryStatus = document.getElementById("boundaryStatus");
 let boundaryDs = null;
-const boundaryLabels = [];
-/* 区名ラベルは show 切替だけでは文字が復帰しない不具合が公開確認で再現したため、表示に戻すときは作り直す */
-function addWardLabels() {
-  if (!boundaryDs) return;
-  for (const l of boundaryLabels) boundaryDs.entities.remove(l);
-  boundaryLabels.length = 0;
-  for (const w of WARD_LABELS) {
-    boundaryLabels.push(boundaryDs.entities.add({
-      name: w.name,
-      position: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, 420),
-      label: { text: w.name, font: "bold 15px sans-serif", fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString("#bf360c"), outlineWidth: 4, style: Cesium.LabelStyle.FILL_AND_OUTLINE, showBackground: false, disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 9000) }
-    }));
+/* 区名ラベルは Cesium の Label では公開ページで文字が表示されない／トグル復帰で戻らない不具合が続いたため、
+   HTMLオーバーレイで描く（2026-11-29 レビュー#29）。位置は毎フレーム実データ重心を画面座標へ投影する。
+   表示距離条件は従来どおりカメラから 9000m 以内のみ。 */
+let boundaryShow = true;
+const wardLabelBox = document.getElementById("wardLabels");
+const wardLabelEls = WARD_LABELS.map((w) => {
+  const el = document.createElement("div");
+  el.className = "ward-label"; el.textContent = w.name; el.style.display = "none";
+  wardLabelBox.appendChild(el);
+  return { el, pos: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, 420) };
+});
+function updateWardLabels() {
+  for (const item of wardLabelEls) {
+    if (!boundaryShow || !boundaryDs) { item.el.style.display = "none"; continue; }
+    if (Cesium.Cartesian3.distance(viewer.camera.position, item.pos) > 9000) { item.el.style.display = "none"; continue; }
+    const win = Cesium.SceneTransforms.wgs84ToWindowCoordinates(viewer.scene, item.pos);
+    if (!win) { item.el.style.display = "none"; continue; }
+    item.el.style.display = "block";
+    item.el.style.left = win.x + "px";
+    item.el.style.top = win.y + "px";
   }
 }
+viewer.scene.postRender.addEventListener(updateWardLabels);
 async function loadBoundary() {
   try {
     /* ポリゴンの輪郭線はCesiumでは細く描かれて見えないため、輪郭は明示的なポリライン（幅4）で描く */
@@ -304,7 +316,6 @@ async function loadBoundary() {
     }
     boundaryDs = ds;
     viewer.dataSources.add(ds);
-    addWardLabels();
     boundaryStatus.textContent = "表示中（国土数値情報N03・2024年版）";
   } catch (e) {
     boundaryStatus.textContent = "境界データの読み込みに失敗しました";
@@ -312,8 +323,8 @@ async function loadBoundary() {
 }
 document.getElementById("boundaryToggle").addEventListener("change", (ev) => {
   const show = ev.target.checked;
+  boundaryShow = show;
   if (!boundaryDs) return;
-  if (show) addWardLabels();
   boundaryDs.show = show;
 });
 
