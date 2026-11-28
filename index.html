@@ -92,6 +92,18 @@
 <button class="reset-btn" id="nightBtn" style="bottom: 58px;">🌙 夜にする</button>
 <a class="reset-btn" href="./real.html" style="bottom: 104px; text-decoration: none; display: inline-block;">🗺️ リアル版（実データ）</a>
 <div class="loading" id="loading">島を組み立て中…</div>
+<script>
+setTimeout(function () {
+  var el = document.getElementById("loading");
+  if (el && !el.classList.contains("hide")) {
+    el.style.flexDirection = "column";
+    el.style.gap = "12px";
+    el.style.textAlign = "center";
+    el.style.padding = "0 24px";
+    el.innerHTML = "読み込みに時間がかかっています。<br>通信環境を確認して、ページを再読み込みしてください。<br><button type=\"button\" onclick=\"location.reload()\" style=\"font: inherit; font-size: 14px; padding: 8px 20px; border-radius: 999px; border: none; background: #fff; color: #23405e; cursor: pointer;\">再読み込み</button>";
+  }
+}, 20000);
+</script>
 
 <div class="card" id="card">
   <button class="close" id="cardClose" aria-label="閉じる">×</button>
