@@ -127,6 +127,7 @@ const AREAS = [
     { name: "JR川崎駅 中央改札前 時計台", kind: "mark", note: "待ち合わせの定番。中央北・中央南改札の目の前", query: "JR川崎駅 神奈川県川崎市川崎区" },
     { name: "ザルツブルクの鐘", kind: "mark", note: "中央改札からラゾーナ方面へ進んだ通路の途中", query: "ザルツブルクの鐘 川崎駅" },
     { name: "ラゾーナ川崎プラザ", kind: "facility", note: "駅西口直結。ルーファ広場・109シネマズ川崎。10:00〜21:00（飲食〜22:00）", query: "ラゾーナ川崎プラザ 神奈川県川崎市幸区堀川町72-1", hp: "https://mitsui-shopping-park.com/lazona-kawasaki/" },
+    { name: "ラ チッタデッラ", kind: "facility", note: "駅東口。イタリア風の街並みと時計塔のあるエンタメ施設（ジオラマでは駅舎の南東・ミューザの南に時計塔と町家3棟で表現）", query: "ラ チッタデッラ 神奈川県川崎市川崎区" },
     { name: "アトレ川崎", kind: "facility", note: "駅直結。スタバ・タリーズ・プロント・椿屋茶房など", query: "アトレ川崎 神奈川県川崎市川崎区駅前本町26-1" },
     { name: "川崎アゼリア（地下街）", kind: "facility", note: "雨の日用。ドトール・エクセルシオール（電源・Wi-Fi）・丸福珈琲店", query: "川崎アゼリア 神奈川県川崎市川崎区駅前本町26-2" },
     { name: "マクドナルド 川崎駅東口店", kind: "cafe", note: "中央東口すぐ。24時間営業、席数多め、Wi-Fiあり", query: "マクドナルド 川崎駅東口店 神奈川県川崎市川崎区駅前本町7" },
@@ -819,15 +820,48 @@ const train = new THREE.Group();
 const train2 = train.clone();
 train2.position.set(-40, TOP + 4.35, -6.2);
 world.add(train2);
-/* ミューザ川崎（円形のホール） */
+/* ミューザ川崎（円形のホール）: 2026-11-28 レビュー#17で半径3.8→2.9へ縮小。
+   旧サイズでは南端が線路帯の南縁に約0.9掛かり、東側にラ チッタデッラを置く余地も無かったため。 */
 {
-  const hall = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 5.5, 18), new THREE.MeshStandardMaterial({ color: 0xd9c9a8, roughness: 0.7 }));
+  const hall = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, 5.5, 18), new THREE.MeshStandardMaterial({ color: 0xd9c9a8, roughness: 0.7 }));
   hall.position.set(41, TOP + 6.7, -2);
   hall.castShadow = true;
   world.add(hall);
-  const roof = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.7, 0.5, 18), MAT.gray);
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.5, 18), MAT.gray);
   roof.position.set(41, TOP + 9.7, -2);
   world.add(roof);
+}
+/* ラ チッタデッラ（川崎駅東口のイタリア風エンタメ施設）: 本人指示 2026-11-28 20:05、レビュー#17で追加。
+   配置は座標検証済み: 広場 (40.25,2.22・4.5×1.55) の離隔は、川崎駅舎の南端まで0.2／縮小後のミューザまで0.55／
+   メイン通りの北端まで0.07・車の北側車線の端まで0.27／ラゾーナのドームまで1.05／コンテナ列の北端まで0.6。
+   イタリアの街並みふうに、オーカー〜シエナ色の町家3棟（テラコッタ屋根・窓・日よけ付き）と時計塔で構成する。 */
+{
+  const plazaMat = new THREE.MeshStandardMaterial({ color: 0xb5ab98, roughness: 1 });
+  const ochreMat = new THREE.MeshStandardMaterial({ color: 0xd9a066, roughness: 0.9 });
+  const sienaMat = new THREE.MeshStandardMaterial({ color: 0xc47b4a, roughness: 0.9 });
+  const creamMat = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.9 });
+  const brickMat = new THREE.MeshStandardMaterial({ color: 0xb0704f, roughness: 0.95 });
+  const glassMatC = new THREE.MeshStandardMaterial({ color: 0x39566b, roughness: 0.25, metalness: 0.3 });
+  world.add(box(4.5, 0.12, 1.55, plazaMat, 40.25, TOP + 4.06, 2.22, false)); // 石畳の広場
+  const cittaWalls = [ochreMat, creamMat, sienaMat];
+  [[38.65, 2.3], [39.85, 2.7], [41.05, 2.1]].forEach(([cx, h], i) => {
+    const g = new THREE.Group();
+    g.add(box(1.05, h, 1.4, cittaWalls[i], 0, h / 2, 0));
+    g.add(box(1.25, 0.18, 1.6, MAT.roofR, 0, h + 0.09, 0)); // テラコッタ屋根
+    g.add(box(0.34, 0.5, 0.06, glassMatC, -0.26, h * 0.62, 0.73, false)); // 窓（南面）
+    g.add(box(0.34, 0.5, 0.06, glassMatC, 0.26, h * 0.62, 0.73, false));
+    const awn = box(1.1, 0.06, 0.5, MAT.roofR, 0, 0.95, 0.85, false); awn.rotation.x = 0.3; g.add(awn); // 日よけ
+    g.position.set(cx, TOP + 4.12, 2.22);
+    world.add(g);
+  });
+  /* 時計塔（チッタの目印）: レンガ造り＋時計盤＋ピラミッド屋根 */
+  const ct = new THREE.Group();
+  ct.add(box(0.8, 5.2, 0.8, brickMat, 0, 2.6, 0));
+  const ctFace = new THREE.Mesh(new THREE.CircleGeometry(0.3, 20), MAT.white);
+  ctFace.position.set(0, 4.35, 0.42); ct.add(ctFace);
+  const ctRoof = cone(0.78, 1.1, MAT.roofB, 0, 5.75, 0, 4); ctRoof.rotation.y = Math.PI / 4; ct.add(ctRoof);
+  ct.position.set(42.05, TOP + 4.12, 2.22);
+  world.add(ct);
 }
 /* 緑を増やす（低木と街路樹） */
 const bushMat = new THREE.MeshStandardMaterial({ color: 0x58a84e, roughness: 1 });
@@ -1348,9 +1382,9 @@ function ruggedMountain(x, z, r, h, snow, baseY, seed) {
 function kHill(x, z, r, h) {
   ruggedMountain(x, z, r, h, false, TOP + 3.7, 3 + x * 0.29 + z * 0.11);
 }
-kHill(-30, -24, 11, 11);
-kHill(-44, -22, 10, 9);
-kHill(-16, -25, 9, 8);
+/* 北西沖の山3つ（旧 kHill(-30,-24) / (-44,-22) / (-16,-25)）は実輪郭の外（島の北縁は z≈-16.5 まで）に
+   空中へ浮いていたため、2026-11-28 レビュー#17で削除した。アンテナ柱（下記）も同じ場所に浮いていたため合わせて削除。
+   北西の丘陵感は forest ゾーンと木々で担保する。 */
 const rockMatK = new THREE.MeshStandardMaterial({ color: 0x8d99a6, roughness: 1, flatShading: true });
 [[-40, -2, 1.5], [-31, -12, 1.8], [-46, 4, 1.3]].forEach(([x, z, s]) => {
   const r = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), rockMatK);
@@ -1358,7 +1392,7 @@ const rockMatK = new THREE.MeshStandardMaterial({ color: 0x8d99a6, roughness: 1,
   r.castShadow = true;
   world.add(r);
 });
-world.add(box(0.14, 5, 0.14, MAT.gray, -30, TOP + 4.0 + 11 + 1.8, -24));
+/* 旧アンテナ柱（-30,-24）は浮いていた山と一緒にレビュー#17で削除済み */
 [[13, -10.5, 17], [16.5, -4, 21], [12.5, -1.5, 14]].forEach(([x, z, h]) => {
   const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.4, 10), MAT.gray);
   tank.position.set(x + 0.9, TOP + 4.0 + h + 1.4, z);
@@ -1410,27 +1444,9 @@ world.add(box(6, 0.6, 5.6, MAT.gray, -25, TOP + 4.0 + 8.3, 11));
   }
 });
 /* ================= メインストリートの作り込み ================= */
-{
-  const asphaltTexK = (() => {
-  const c = document.createElement("canvas");
-  c.width = 256; c.height = 128;
-  const g = c.getContext("2d");
-  g.fillStyle = "#3a3f45"; g.fillRect(0, 0, 256, 128);
-  let s = 7;
-  const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * 0.05})`; g.fillRect(rnd() * 256, rnd() * 128, 1.5, 1.5); }
-  for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * 0.16})`; g.fillRect(rnd() * 256, rnd() * 128, 2, 2); }
-  g.fillStyle = "#e8e8e8"; g.fillRect(0, 4, 256, 3); g.fillRect(0, 121, 256, 3);
-  g.fillRect(0, 62, 150, 4);
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(16, 1);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-})();
-  world.add(box(100, 0.05, 3.2, new THREE.MeshStandardMaterial({ map: asphaltTexK, roughness: 0.95 }), -4, TOP + 4.14, 5, false));
-  const walkMat = new THREE.MeshStandardMaterial({ color: 0xb9bcbe, roughness: 1 });
-  [2.95, 7.05].forEach(z => world.add(box(100, 0.07, 0.75, walkMat, -4, TOP + 4.09, z, false)));
-}
+/* 旧: z=5固定・長さ100の直線アスファルト板＋歩道2本は、streetZ() に追随するセグメント道路と二重だったうえ、
+   中央部（x≈-5〜15）では島の南縁の外に浮き、西端でも縁からはみ出していたため、2026-11-28 レビュー#17で削除した。
+   メイン通りは streetZ() 追随のセグメント道路（道路・鉄道セクション）が正。 */
 
 /* ================= 地面の作り込み（起伏・地肌・草） ================= */
 function domeK(x, z, r, color) {
@@ -1440,19 +1456,22 @@ function domeK(x, z, r, color) {
   m.receiveShadow = true;
   world.add(m);
 }
-domeK(-30, -22, 10, 0x69a657);
-domeK(20, -24, 8, 0x5d9c4e);
-domeK(38, 12, 7, 0x69a657);
+/* 旧 domeK 3つ（(-30,-22) / (20,-24) / (38,12)）は中心が実輪郭の外にあり、地面の起伏が空中に浮いていたため
+   レビュー#17で削除し、輪郭内と確認した中央の1つに置き換えた。 */
+domeK(-2, -1, 4, 0x69a657);
 {
   let gs = 987;
   const grand = () => { gs = (gs * 16807) % 2147483647; return gs / 2147483647; };
   const patchMats = [0x6fae5c, 0x7fae56, 0x8a9a4e, 0x9c8a5a].map(col => new THREE.MeshStandardMaterial({ color: col, roughness: 1 }));
   const zones = [[-52, -24, -26, 16], [0, 34, -28, -14], [-52, -30, 6, 16]];
+  /* 地面パッチは OUTLINE の内側にあるものだけ出す（旧実装は範囲矩形が輪郭外まで広がり、パッチが空中に浮くものがあった。レビュー#17） */
+  const inOutline = (px, pz) => { let ins = false; for (let a = 0, b = OUTLINE.length - 1; a < OUTLINE.length; b = a++) { const [ax, az] = OUTLINE[a], [bx, bz] = OUTLINE[b]; if ((az > pz) !== (bz > pz) && px < (bx - ax) * (pz - az) / (bz - az) + ax) ins = !ins; } return ins; };
   for (let i = 0; i < 42; i++) {
     const zn = zones[i % 3];
     const px = zn[0] + grand() * (zn[1] - zn[0]);
     const pz = zn[2] + grand() * (zn[3] - zn[2]);
     const r = 0.9 + grand() * 1.6;
+    if (!inOutline(px, pz)) continue;
     const p = new THREE.Mesh(new THREE.CircleGeometry(r, 12), patchMats[i % 4]);
     p.rotation.x = -Math.PI / 2;
     p.position.set(px, TOP + 4.0 + 0.03, pz);
