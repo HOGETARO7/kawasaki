@@ -282,13 +282,38 @@ world.add(sea);
 
 /* ================= 小物 ================= */
 /* 木 */
+
+function foliageBlob(r, color, seed) {
+  const geo = new THREE.IcosahedronGeometry(r, 1);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+    const n = Math.sin(px * 2.1 + seed) * Math.cos(pz * 1.7 + seed * 2.0) * 0.5 + Math.sin(py * 2.6 + seed * 3.0) * 0.3;
+    const d = 1 + n * 0.22;
+    pos.setXYZ(i, px * d, py * d * 0.88, pz * d);
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }));
+  m.castShadow = true;
+  return m;
+}
+
 function tree(x, z, s = 1) {
   const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * s, 0.34 * s, 1.4 * s, 6), MAT.trunk);
-  trunk.position.y = 0.7 * s; trunk.castShadow = true;
-  const leaf = new THREE.Mesh(new THREE.ConeGeometry(1.5 * s, 3.4 * s, 7), Math.random() > 0.5 ? MAT.leaf : MAT.leaf2);
-  leaf.position.y = (1.4 + 1.6) * s; leaf.castShadow = true;
-  g.add(trunk, leaf);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13 * s, 0.22 * s, 1.5 * s, 6), MAT.trunk);
+  trunk.position.y = 0.75 * s; trunk.castShadow = true;
+  g.add(trunk);
+  const br = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * s, 0.08 * s, 1.1 * s, 5), MAT.trunk);
+  br.position.set(0.3 * s, 1.6 * s, 0.1 * s); br.rotation.z = -0.6;
+  g.add(br);
+  const base = (Math.random() > 0.5 ? MAT.leaf : MAT.leaf2).color;
+  const seed = x * 1.71 + z * 2.33;
+  const b1 = foliageBlob(1.3 * s, new THREE.Color(base), seed);
+  b1.position.y = 2.6 * s; g.add(b1);
+  const b2 = foliageBlob(0.95 * s, new THREE.Color(base).offsetHSL(0, 0, 0.055), seed + 5.1);
+  b2.position.set(0.62 * s, 1.95 * s, 0.34 * s); g.add(b2);
+  const b3 = foliageBlob(0.8 * s, new THREE.Color(base).offsetHSL(0.015, 0, -0.045), seed + 9.7);
+  b3.position.set(-0.58 * s, 2.15 * s, -0.4 * s); g.add(b3);
   g.position.set(x, TOP + 4.0, z);
   g.rotation.y = Math.random() * Math.PI;
   return g;
