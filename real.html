@@ -226,7 +226,7 @@ function addWardLabels() {
     boundaryLabels.push(boundaryDs.entities.add({
       name: w.name,
       position: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, 420),
-      label: { text: w.name, font: "bold 15px sans-serif", fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString("#bf360c"), outlineWidth: 4, style: Cesium.LabelStyle.FILL_AND_OUTLINE, showBackground: false, disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 9000), scaleByDistance: new Cesium.NearFarScalar(1500, 1.15, 9000, 0.75) }
+      label: { text: w.name, font: "bold 15px sans-serif", fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString("#bf360c"), outlineWidth: 4, style: Cesium.LabelStyle.FILL_AND_OUTLINE, showBackground: false, disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 9000) }
     }));
   }
 }
