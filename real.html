@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>川崎まちマップ リアル版（PLATEAU）</title>
+<link rel="stylesheet" href="https://unpkg.com/cesium@1.119.0/Build/Cesium/Widgets/widgets.css">
+<script src="https://unpkg.com/cesium@1.119.0/Build/Cesium/Cesium.js"></script>
+<style>
+  :root{--ink:#263238;--muted:#607d8b;--panel:rgba(255,255,255,.94);--line:#cfd8dc;--accent:#546e7a}
+  *{box-sizing:border-box} html,body{height:100%;margin:0}
+  body{font-family:"Hiragino Sans","Yu Gothic UI",sans-serif;color:var(--ink);overflow:hidden;background:#263238}
+  #cesium{position:absolute;inset:0}
+  .panel{position:absolute;top:12px;left:12px;z-index:10;width:min(340px,92vw);max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  h1{font-size:16px;margin:0 0 4px} .sub{font-size:11.5px;color:var(--muted);line-height:1.6;margin:0 0 10px}
+  h2{font-size:12.5px;margin:14px 0 6px;border-left:4px solid var(--accent);padding-left:7px}
+  label.ward{display:inline-block;font-size:12px;margin:2px 6px 2px 0;background:#eceff1;border-radius:999px;padding:3px 9px;cursor:pointer}
+  .status{font-size:11.5px;color:var(--muted);line-height:1.7;background:#f5f7f8;border-radius:8px;padding:7px 10px}
+  .spot{padding:7px 9px;margin:4px 0;background:#fff;border:1px solid #e0e6e9;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600}
+  .spot small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:1px}
+  .spot.pending{opacity:.55;cursor:wait} .spot.failed{opacity:.6}
+  a{color:#1565c0} .links{font-size:12px;margin-top:12px;line-height:1.9}
+  .credit{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:10px}
+  button{font-family:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="cesium"></div>
+<div class="panel">
+  <h1>川崎まちマップ リアル版</h1>
+  <p class="sub">PLATEAU 3D都市モデル＋地理院航空写真による実データ版（v1）。地形はフラット（楕円体）。スポット座標は読み込み時に Nominatim でジオコーディングします（推測座標は使いません）。</p>
+  <div class="status" id="status">読み込み中…</div>
+  <h2>区の表示（PLATEAU建築物）</h2>
+  <div id="wards"></div>
+  <h2>スポット</h2>
+  <div><button id="loadSpots">スポットを読み込む</button> <span class="sub" id="spotStatus"></span></div>
+  <div id="spots"></div>
+  <div class="links">
+    <a href="./diorama.html">ジオラマ版へ</a> ／ <a href="./index.html">実地図版へ</a>
+  </div>
+  <p class="credit">出典：国土交通省 PLATEAU 川崎市 3D都市モデル（2022年度）／国土地理院 航空写真（seamlessphoto）／ジオコーディング © OpenStreetMap contributors（Nominatim）</p>
+</div>
+<script>
+"use strict";
+const TILESETS = [
+  { ward: "川崎区", lod: "LOD2", url: "https://assets.cms.plateau.reearth.io/assets/a5/0d010f-3fac-4ece-abd3-48bcf5f9c566/14130_kawasaki-shi_city_2022_citygml_4_op_bldg_3dtiles_14131_kawasaki-ku_lod2/tileset.json" },
+  { ward: "幸区", lod: "LOD2", url: "https://assets.cms.plateau.reearth.io/assets/49/7f0c86-9d4d-495a-96d7-a946a7f6253e/14130_kawasaki-shi_city_2022_citygml_4_op_bldg_3dtiles_14132_saiwai-ku_lod2/tileset.json" },
+  { ward: "中原区", lod: "LOD2", url: "https://assets.cms.plateau.reearth.io/assets/ac/c9d592-4f94-4a3b-9fe8-62f0d379950f/14130_kawasaki-shi_city_2022_citygml_4_op_bldg_3dtiles_14133_nakahara-ku_lod2/tileset.json" },
+  { ward: "高津区", lod: "LOD1", url: "https://assets.cms.plateau.reearth.io/assets/16/003fe8-d709-469d-bf2f-d0233cfad231/14130_kawasaki-shi_city_2022_citygml_4_op_bldg_3dtiles_14134_takatsu-ku_lod1/tileset.json" },
+  { ward: "多摩区", lod: "LOD1", url: "https://assets.cms.plateau.reearth.io/assets/91/53db04-831f-4d05-a906-4d0419201285/14130_kawasaki-shi_city_2022_citygml_4_op_bldg_3dtiles_14135_tama-ku_lod1/tileset.json" },
+  { ward: "宮前区", lod: "LOD2", url: "https://assets.cms.plateau.reearth.io/assets/fa/1f604f-410e-4108-a9fe-2c68ab7c9fa5/14130_kawasaki-shi_city_2022_citygml_4_op_bldg_3dtiles_14136_miyamae-ku_lod2/tileset.json" },
+  { ward: "麻生区", lod: "LOD1", url: "https://assets.cms.plateau.reearth.io/assets/de/d9ebc6-0fe4-4cb1-94b0-1affded44d42/14130_kawasaki-shi_city_2022_citygml_4_op_bldg_3dtiles_14137_asao-ku_lod1/tileset.json" }
+];
+const AREAS = [
+  { name: "新百合ヶ丘エリア", spots: [
+    { name: "新百合ヶ丘駅 南口デッキ", note: "小田急線の集合点", query: "新百合ヶ丘駅 神奈川県川崎市麻生区" },
+    { name: "藤子・F・不二雄ミュージアム", note: "登戸エリア・日時指定の予約制", query: "川崎市 藤子・F・不二雄ミュージアム 神奈川県川崎市多摩区長尾2-8-1" }
+  ]},
+  { name: "溝の口・鷺沼エリア", spots: [
+    { name: "鷺沼駅 改札前", note: "田園都市線の集合点", query: "鷺沼駅 神奈川県川崎市宮前区" },
+    { name: "溝の口駅 改札前", note: "東急・JR南武線の集合点", query: "溝の口駅 神奈川県川崎市高津区" }
+  ]},
+  { name: "武蔵小杉エリア", spots: [
+    { name: "武蔵小杉駅 東口駅前広場", note: "東急・JRの乗換え集合に", query: "武蔵小杉駅 神奈川県川崎市中原区" },
+    { name: "グランツリー武蔵小杉", note: "駅東側。カフェ・ベンチ多め", query: "グランツリー武蔵小杉 神奈川県川崎市中原区新丸子東3-1135-1" }
+  ]},
+  { name: "川崎駅エリア", spots: [
+    { name: "JR川崎駅 中央改札前 時計台", note: "待ち合わせの定番", query: "JR川崎駅 神奈川県川崎市川崎区" },
+    { name: "ラゾーナ川崎プラザ", note: "駅西口直結", query: "ラゾーナ川崎プラザ 神奈川県川崎市幸区堀川町72-1" },
+    { name: "カワスイ 川崎水族館（ルフロン9F）", note: "時間に余裕がある時用", query: "カワスイ 川崎水族館 神奈川県川崎市川崎区日進町1-11" },
+    { name: "登戸駅 改札前", note: "小田急・JR南武線", query: "登戸駅 神奈川県川崎市多摩区" }
+  ]}
+];
+const statusEl = document.getElementById("status");
+const setStatus = (t) => { statusEl.textContent = t; };
+
+Cesium.Ion.defaultAccessToken = "";
+const viewer = new Cesium.Viewer("cesium", {
+  baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false,
+  sceneModePicker: false, navigationHelpButton: false, animation: false, timeline: false,
+  fullscreenButton: false, infoBox: true, selectionIndicator: true,
+  terrainProvider: new Cesium.EllipsoidTerrainProvider()
+});
+viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#8fa3ad");
+viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+  url: "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",
+  credit: "国土地理院 航空写真", maximumLevel: 18
+}));
+viewer.scene.fog.enabled = true;
+viewer.scene.fog.density = 0.00008;
+
+const wardBox = document.getElementById("wards");
+let loaded = 0, failed = 0;
+async function loadTilesets() {
+  for (const t of TILESETS) {
+    const label = document.createElement("label");
+    label.className = "ward";
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = true; cb.disabled = true;
+    label.append(cb, " " + t.ward + " " + t.lod);
+    wardBox.appendChild(label);
+    try {
+      const tileset = await Cesium.Cesium3DTileset.fromUrl(t.url, { maximumScreenSpaceError: 16 });
+      viewer.scene.primitives.add(tileset);
+      cb.disabled = false;
+      cb.addEventListener("change", () => { tileset.show = cb.checked; });
+      loaded++;
+    } catch (e) {
+      failed++; cb.checked = false; label.title = "読み込み失敗: " + e;
+    }
+    setStatus("PLATEAU読み込み中… " + (loaded + failed) + " / " + TILESETS.length + " 区（成功 " + loaded + (failed ? "・失敗 " + failed : "") + "）");
+  }
+  setStatus("PLATEAU " + loaded + " / " + TILESETS.length + " 区を表示中" + (failed ? "（" + failed + "区は読み込み失敗）" : "") + "。航空写真は地理院タイル。");
+}
+
+/* 座標は Nominatim の実行時ジオコーディングのみ。結果は localStorage にキャッシュ */
+const CACHE_KEY = "kawasaki-real-geocode-v1";
+let cache = {};
+try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch (e) { cache = {}; }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+async function geocode(query) {
+  if (cache[query]) return cache[query];
+  const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=jp&q=" + encodeURIComponent(query);
+  const res = await fetch(url, { headers: { "Accept": "application/json" } });
+  if (!res.ok) throw new Error("Nominatim " + res.status);
+  const data = await res.json();
+  if (!data.length) return null;
+  const hit = { lon: parseFloat(data[0].lon), lat: parseFloat(data[0].lat) };
+  cache[query] = hit;
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) {}
+  return hit;
+}
+
+async function initCamera() {
+  try {
+    const hit = await geocode("JR川崎駅 神奈川県川崎市川崎区");
+    if (hit) {
+      viewer.camera.setView({
+        destination: Cesium.Cartesian3.fromDegrees(hit.lon, hit.lat - 0.012, 1600),
+        orientation: { heading: Cesium.Math.toRadians(0), pitch: Cesium.Math.toRadians(-42), roll: 0 }
+      });
+      return;
+    }
+  } catch (e) {}
+  setStatus("初期位置のジオコーディングに失敗しました。PLATEAUの表示は継続します。");
+}
+
+const spotsBox = document.getElementById("spots");
+const spotStatus = document.getElementById("spotStatus");
+let spotsStarted = false;
+async function loadSpots() {
+  if (spotsStarted) return; spotsStarted = true;
+  document.getElementById("loadSpots").disabled = true;
+  let done = 0, total = 0;
+  for (const area of AREAS) {
+    const h = document.createElement("h2"); h.textContent = area.name; spotsBox.appendChild(h);
+    for (const spot of area.spots) {
+      total++;
+      const el = document.createElement("div");
+      el.className = "spot pending"; el.textContent = spot.name;
+      const small = document.createElement("small"); small.textContent = spot.note; el.appendChild(small);
+      spotsBox.appendChild(el);
+      try {
+        const hit = await geocode(spot.query);
+        if (!hit) { el.className = "spot failed"; small.textContent = spot.note + "（位置が見つかりませんでした）"; }
+        else {
+          const entity = viewer.entities.add({
+            name: spot.name, description: spot.note,
+            position: Cesium.Cartesian3.fromDegrees(hit.lon, hit.lat, 30),
+            point: { pixelSize: 11, color: Cesium.Color.fromCssColorString("#c0453e"), outlineColor: Cesium.Color.WHITE, outlineWidth: 2, heightReference: Cesium.HeightReference.NONE },
+            label: { text: spot.name, font: "12px sans-serif", fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString("#263238"), outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(0, -20), showBackground: false }
+          });
+          el.className = "spot";
+          el.addEventListener("click", () => {
+            viewer.selectedEntity = entity;
+            viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(hit.lon, hit.lat - 0.006, 900), orientation: { heading: 0, pitch: Cesium.Math.toRadians(-40), roll: 0 }, duration: 1.6 });
+          });
+        }
+      } catch (e) { el.className = "spot failed"; }
+      done++;
+      spotStatus.textContent = done + " / " + total + " 件処理";
+      if (!cache[spot.query]) await sleep(1100);
+    }
+  }
+  spotStatus.textContent = "完了（" + total + "件）";
+}
+document.getElementById("loadSpots").addEventListener("click", loadSpots);
+
+(async () => { await initCamera(); await loadTilesets(); })();
+</script>
+</body>
+</html>
