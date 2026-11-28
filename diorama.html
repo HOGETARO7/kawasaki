@@ -107,11 +107,11 @@ const AREAS = [
     { name: "新百合ヶ丘エルミロード", kind: "facility", note: "駅前。カフェあり", query: "新百合ヶ丘エルミロード 神奈川県川崎市麻生区上麻生1-4-1" },
     { name: "イオンスタイル新百合ヶ丘", kind: "facility", note: "駅南側。フードコートで待てる", query: "イオンスタイル新百合ヶ丘 神奈川県川崎市麻生区上麻生1-19" }
   ]},
-  { id: "noborito", name: "登戸エリア", x: -28, z: -7.1, color: 0xc26a2d, spots: [
+  { id: "noborito", name: "登戸エリア", x: -28, z: -7.1, labelDx: -3.0, color: 0xc26a2d, spots: [
     { name: "登戸駅 改札前（ドラえもん像）", kind: "mark", note: "小田急・JR南武線。駅のドラえもん装飾が目印", query: "登戸駅 神奈川県川崎市多摩区" },
     { name: "藤子・F・不二雄ミュージアム", kind: "facility", note: "日時指定の予約制。時間に余裕がある時用", query: "川崎市 藤子・F・不二雄ミュージアム 神奈川県川崎市多摩区長尾2-8-1", hp: "https://fujiko-museum.com/" }
   ]},
-  { id: "saginuma", name: "鷺沼エリア", x: -16, z: -1.8, labelLift: 4.0, color: 0x3d7377, spots: [
+  { id: "saginuma", name: "鷺沼エリア", x: -16, z: -1.8, labelLift: 4.0, labelDx: 3.0, color: 0x3d7377, spots: [
     { name: "鷺沼駅 改札前", kind: "mark", note: "田園都市線の集合点", query: "鷺沼駅 神奈川県川崎市宮前区" }
   ]},
   { id: "mizonokuchi", name: "溝の口エリア", x: -5, z: -3.7, color: 0x3f6d9e, spots: [
@@ -522,9 +522,13 @@ function crane(x, z) {
 world.add(crane(46, -4));
 world.add(crane(48.5, -3.5));
 const contCols = [0xd95f4b, 0x4b7dd9, 0x63b85e, 0xf2b13c];
-for (let i = 0; i < 8; i++) {
+/* コンテナ置き場（レビュー#20で移設）: 旧列 (x=36.5〜43.1, z=4.5) はメイン通り（streetZ(36〜44)=4.3〜4.8・幅3.2）の
+   ど真ん中に載り、車の走行帯とも重なっていた。島内を座標検証した結果、通常サイズの列が入る空き地は無く、
+   東端のクレーン2基目 (48.5,-3.5) の脚の間 (48.9,-3.5) に 2.4×1.8 を3段積む形が唯一成立した
+   （輪郭内・クレーン脚の内側 46.85〜50.15 に収まる・線路帯の南端まで0.45・灯台まで中心距離3.45）。 */
+for (let i = 0; i < 3; i++) {
   const mat = new THREE.MeshStandardMaterial({ color: contCols[i % 4], roughness: 0.9 });
-  world.add(box(3.4, 1.6, 1.8, mat, 36.5 + (i % 4) * 2.2, TOP + 4.8 + Math.floor(i / 4) * 1.7, 4.5));
+  world.add(box(2.4, 1.6, 1.8, mat, 48.9, TOP + 4.8 + i * 1.7, -3.5));
 }
 {
   const g = new THREE.Group();
@@ -833,7 +837,7 @@ world.add(train2);
 }
 /* ラ チッタデッラ（川崎駅東口のイタリア風エンタメ施設）: 本人指示 2026-11-28 20:05、レビュー#17で追加。
    配置は座標検証済み: 広場 (40.25,2.22・4.5×1.55) の離隔は、川崎駅舎の南端まで0.2／縮小後のミューザまで0.55／
-   メイン通りの北端まで0.07・車の北側車線の端まで0.27／ラゾーナのドームまで1.05／コンテナ列の北端まで0.6。
+   メイン通りの北端まで0.07・車の北側車線の端まで0.27／ラゾーナのドームまで1.05。（旧コンテナ列までの0.6はレビュー#20の移設で解消）
    イタリアの街並みふうに、オーカー〜シエナ色の町家3棟（テラコッタ屋根・窓・日よけ付き）と時計塔で構成する。 */
 {
   const plazaMat = new THREE.MeshStandardMaterial({ color: 0xb5ab98, roughness: 1 });
@@ -1080,6 +1084,7 @@ function makePin(area, i) {
   const label = makeLabelSprite(area.name.replace("エリア", ""), "#" + area.color.toString(16).padStart(6, "0"));
   label.scale.set(11.5, 3.8, 1);
   label.position.y = 10.9 + (area.labelLift || 0); // 近接ペア（新百合ヶ丘/登戸、鷺沼/溝の口）は片方を持ち上げて重なりを避ける（レビュー#19）
+  label.position.x = area.labelDx || 0; // 登戸/鷺沼ペアは縦の段差だけでは近接が残ったため、横方向にもずらす（レビュー#20）
   g.add(label);
   g.position.set(area.x, TOP + 4.0, area.z);
   g.userData = { area, phase: i * 0.7, baseY: TOP + 4.0, hitMeshes: [head, tip] };
@@ -1453,10 +1458,10 @@ const facadeTexK = (() => {
   return tex;
 })();
 const facadeMatK = new THREE.MeshStandardMaterial({ map: facadeTexK, roughness: 0.8 });
-world.add(box(6, 11, 5.4, facadeMatK, 33, TOP + 4.0 + 5.5, -3));
-world.add(box(6.6, 0.6, 6, MAT.gray, 33, TOP + 4.0 + 11.3, -3));
-world.add(box(5.4, 8, 5, facadeMatK, -25, TOP + 4.0 + 4, 11));
-world.add(box(6, 0.6, 5.6, MAT.gray, -25, TOP + 4.0 + 8.3, 11));
+/* ファサードタワー2棟はレビュー#20で撤去した（facadeMatK は将来の再配置用に定義だけ残す）:
+   (33,-3) は川崎駅舎 (30.5,-2・13×6.5) のフットプリントと全面的に重なり、(-25,11) は面積の99%（26.7/27）が
+   実輪郭の外＝空中に浮いていた。島内を格子探索しても 4.4×4.0 の空き地は存在しない（島が狭く占有済み）ため、
+   移設ではなく撤去とした。駅周辺の密度は時計台・駅舎・ミューザ・チッタで担保する。 */
 
 
 /* ================= 建物の作り込み（タワマンのバルコニー） ================= */
