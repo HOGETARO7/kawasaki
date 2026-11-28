@@ -204,17 +204,39 @@ let boundaryDs = null;
 const boundaryLabels = [];
 async function loadBoundary() {
   try {
-    const ds = await Cesium.GeoJsonDataSource.load("./kawasaki_boundary.geojson", {
-      stroke: Cesium.Color.fromCssColorString("#d84315"),
-      strokeWidth: 3,
-      fill: Cesium.Color.fromCssColorString("#d84315").withAlpha(0.05),
-      clampToGround: false
-    });
-    for (const e of ds.entities.values) {
-      if (e.polygon) {
-        e.polygon.height = 40;
-        e.polygon.outline = true;
-        e.polygon.outlineColor = Cesium.Color.fromCssColorString("#d84315");
+    /* ポリゴンの輪郭線はCesiumでは細く描かれて見えないため、輪郭は明示的なポリライン（幅4）で描く */
+    const res = await fetch("./kawasaki_boundary.geojson");
+    if (!res.ok) throw new Error("boundary " + res.status);
+    const gj = await res.json();
+    const ds = new Cesium.CustomDataSource("kawasaki-boundary");
+    const lineMat = Cesium.Color.fromCssColorString("#ff5722");
+    for (const f of gj.features) {
+      const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      for (const poly of polys) {
+        for (let ri = 0; ri < poly.length; ri++) {
+          const ring = poly[ri];
+          const flat = [];
+          for (const pt of ring) flat.push(pt[0], pt[1], 60);
+          ds.entities.add({
+            polyline: {
+              positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
+              width: ri === 0 ? 4 : 2,
+              material: lineMat,
+              clampToGround: false
+            }
+          });
+        }
+        const outer = poly[0];
+        const flat2 = [];
+        for (const pt of outer) flat2.push(pt[0], pt[1]);
+        ds.entities.add({
+          polygon: {
+            hierarchy: new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(flat2)),
+            height: 40,
+            material: Cesium.Color.fromCssColorString("#d84315").withAlpha(0.05),
+            outline: false
+          }
+        });
       }
     }
     boundaryDs = ds;
