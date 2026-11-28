@@ -261,7 +261,7 @@ function islandShape(len, wid) {
 const islandGeo = new THREE.ExtrudeGeometry(kawasakiShape(), { depth: 4, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 1.6, bevelSegments: 2 });
 islandGeo.rotateX(-Math.PI / 2);
 const island = new THREE.Mesh(islandGeo, MAT.grass);
-island.position.y = TOP - 0.3;
+island.position.y = TOP - 0.6; // 押し出し深さ4＋ベベル0.6で上面が4.6-0.6=4.0になるよう調整（旧-0.3では上面4.3となり、地表に置いた道路・ゾーン・多摩川が0.3埋まって見えなかった。2026-11-28 レビュー#16でレイキャスト実測して修正）
 island.receiveShadow = true;
 world.add(island);
 
