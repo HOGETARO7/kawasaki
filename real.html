@@ -338,7 +338,9 @@ async function loadBoundary() {
 }
 /* 市全体ビュー: 区重心の平均（139.616, 35.577・N03実データ由来の7区重心から算出）を中心に、
    高度20000m・pitch -60° で全7区ラベルが画面内に収まることをレビュー#29のローカル実測で確認済み。
-   pitch -60° では注視点がカメラ直下より手前にずれるため、カメラ位置は中心より約0.10°南に置く。 */
+   pitch -60° では注視点がカメラ直下より手前にずれるため、カメラ位置は中心より約0.10°南に置く。
+   レビュー#32の公開確認で川崎区ラベルが右下端ぎりぎりだったため、レビュー#33で高度を23500mへ上げて
+   画面端の余白を確保した（ラベルの表示距離上限35000mに対しても斜距離に余裕がある）。 */
 const panelEl = document.getElementById("panel");
 const panelToggleBtn = document.getElementById("panelToggle");
 function setPanelCollapsed(collapsed) {
@@ -346,6 +348,8 @@ function setPanelCollapsed(collapsed) {
   panelToggleBtn.textContent = collapsed ? "開く" : "閉じる";
 }
 panelToggleBtn.addEventListener("click", () => setPanelCollapsed(!panelEl.classList.contains("collapsed")));
+/* スマホの第一画面では地図を主役にするため、狭い画面ではパネルを折りたたんだ状態で開く（レビュー#33） */
+if (window.innerWidth <= 600) setPanelCollapsed(true);
 document.getElementById("viewAll").addEventListener("click", () => {
   /* 市全体ビューではパネルが麻生区ラベルに重なるため、パネルを自動で折りたたんで地図とラベルを主役にする（レビュー#32） */
   setPanelCollapsed(true);
@@ -355,7 +359,7 @@ document.getElementById("viewAll").addEventListener("click", () => {
     tgl.dispatchEvent(new Event("change"));
   }
   viewer.camera.flyTo({
-    destination: Cesium.Cartesian3.fromDegrees(139.616, 35.577 - 0.10, 20000),
+    destination: Cesium.Cartesian3.fromDegrees(139.616, 35.577 - 0.115, 23500),
     orientation: { heading: Cesium.Math.toRadians(0), pitch: Cesium.Math.toRadians(-60), roll: 0 },
     duration: 1.8
   });
