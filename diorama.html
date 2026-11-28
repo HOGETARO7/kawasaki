@@ -844,7 +844,7 @@ world.add(train2);
   const glassMatC = new THREE.MeshStandardMaterial({ color: 0x39566b, roughness: 0.25, metalness: 0.3 });
   world.add(box(4.5, 0.12, 1.55, plazaMat, 40.25, TOP + 4.06, 2.22, false)); // 石畳の広場
   const cittaWalls = [ochreMat, creamMat, sienaMat];
-  [[38.65, 2.3], [39.85, 2.7], [41.05, 2.1]].forEach(([cx, h], i) => {
+  [[38.65, 2.9], [39.85, 3.3], [41.05, 2.6]].forEach(([cx, h], i) => {
     const g = new THREE.Group();
     g.add(box(1.05, h, 1.4, cittaWalls[i], 0, h / 2, 0));
     g.add(box(1.25, 0.18, 1.6, MAT.roofR, 0, h + 0.09, 0)); // テラコッタ屋根
@@ -854,12 +854,20 @@ world.add(train2);
     g.position.set(cx, TOP + 4.12, 2.22);
     world.add(g);
   });
-  /* 時計塔（チッタの目印）: レンガ造り＋時計盤＋ピラミッド屋根 */
+  /* 時計塔（チッタの目印）: レンガ造り＋時計盤＋ピラミッド屋根。
+     レビュー#18: 初版(高さ5.2・盤半径0.3)は周囲に埋もれて「イタリア風施設」と読み取れなかったため、
+     塔を7.0へ高くし、盤を半径0.34へ拡大して時計の針（短針・長針）を付け、南北両面に盤を出す。 */
   const ct = new THREE.Group();
-  ct.add(box(0.8, 5.2, 0.8, brickMat, 0, 2.6, 0));
-  const ctFace = new THREE.Mesh(new THREE.CircleGeometry(0.3, 20), MAT.white);
-  ctFace.position.set(0, 4.35, 0.42); ct.add(ctFace);
-  const ctRoof = cone(0.78, 1.1, MAT.roofB, 0, 5.75, 0, 4); ctRoof.rotation.y = Math.PI / 4; ct.add(ctRoof);
+  ct.add(box(0.8, 7.0, 0.8, brickMat, 0, 3.5, 0));
+  const handMat = new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.6 });
+  [0.42, -0.42].forEach(fz => {
+    const ctFace = new THREE.Mesh(new THREE.CircleGeometry(0.34, 20), MAT.white);
+    ctFace.position.set(0, 5.9, fz); if (fz < 0) ctFace.rotation.y = Math.PI; ct.add(ctFace);
+    const sgn = fz > 0 ? 1 : -1;
+    const hourH = box(0.05, 0.2, 0.02, handMat, 0, 5.98, fz + sgn * 0.02, false); hourH.rotation.z = -0.7; ct.add(hourH);
+    const minH = box(0.04, 0.28, 0.02, handMat, 0.07, 5.9, fz + sgn * 0.02, false); minH.rotation.z = -Math.PI / 2 + 0.35; ct.add(minH);
+  });
+  const ctRoof = cone(0.78, 1.1, MAT.roofB, 0, 7.55, 0, 4); ctRoof.rotation.y = Math.PI / 4; ct.add(ctRoof);
   ct.position.set(42.05, TOP + 4.12, 2.22);
   world.add(ct);
 }
@@ -1393,7 +1401,9 @@ const rockMatK = new THREE.MeshStandardMaterial({ color: 0x8d99a6, roughness: 1,
   world.add(r);
 });
 /* 旧アンテナ柱（-30,-24）は浮いていた山と一緒にレビュー#17で削除済み */
-[[13, -10.5, 17], [16.5, -4, 21], [12.5, -1.5, 14]].forEach(([x, z, h]) => {
+/* 貯水タンク・アンテナ・発光サインはタワマン本体の真上に載せる。旧座標 [[13,-10.5,17],[16.5,-4,21],[12.5,-1.5,14]] は
+   タワマン移設前の位置で、本体が無い場所に設備だけが浮いて見えたため、レビュー#18で実タワマン2棟の座標へ付け替えた。 */
+[[15.8, 2.1, 21], [20.5, -3.5, 17]].forEach(([x, z, h]) => {
   const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.4, 10), MAT.gray);
   tank.position.set(x + 0.9, TOP + 4.0 + h + 1.4, z);
   world.add(tank);
@@ -1437,7 +1447,9 @@ world.add(box(6, 0.6, 5.6, MAT.gray, -25, TOP + 4.0 + 8.3, 11));
 
 
 /* ================= 建物の作り込み（タワマンのバルコニー） ================= */
-[[13, -10.5, 17], [16.5, -4, 21], [12.5, -1.5, 14]].forEach(([x, z, h]) => {
+/* バルコニーはタワマン本体（3.4角）の南面(z+1.7)に接して付ける。座標はレビュー#18で実タワマン2棟に一致させた
+   （旧座標では本体の無い場所にバルコニーの板だけが浮いていた）。 */
+[[15.8, 2.1, 21], [20.5, -3.5, 17]].forEach(([x, z, h]) => {
   for (let y = 3.2; y < h - 1; y += 3.4) {
     world.add(box(3.0, 0.15, 0.95, MAT.white, x, TOP + 4.0 + y, z + 2.15));
     world.add(box(3.0, 0.45, 0.05, MAT.gray, x, TOP + 4.0 + y + 0.28, z + 2.6));
