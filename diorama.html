@@ -923,11 +923,45 @@ nightBtn.addEventListener("click", () => setNight(!isNight));
 
 
 /* ================= 山と建物をリッチに ================= */
+
+function mountainNoise(ang, b, seed) {
+  return Math.sin(ang * 2 + b * 2.2 + seed) * 0.5 + Math.sin(ang * 3 - b * 1.4 + seed * 1.7) * 0.3 + Math.sin(ang * 5 + b * 3.0 + seed * 2.9) * 0.2;
+}
+function ruggedMountain(x, z, r, h, snow, baseY, seed) {
+  const geo = new THREE.ConeGeometry(r, h, 56, 12);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const cForest = new THREE.Color(0x4a7c3a), cRock = new THREE.Color(0x7d7468), cSnow = new THREE.Color(0xffffff), tmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+    const t = (py + h / 2) / h;
+    const ang = Math.atan2(pz, px);
+    const n = mountainNoise(ang, t * 3, seed);
+    const rad = Math.hypot(px, pz);
+    if (rad > 0.01) {
+      const d = 1 + n * 0.30 * (1 - t * 0.55);
+      pos.setX(i, px * d);
+      pos.setZ(i, pz * d);
+    }
+    pos.setY(i, py + mountainNoise(ang + 1.3, t * 5, seed * 2.7) * 0.5 * (1 - t));
+    const rockiness = THREE.MathUtils.clamp((t - 0.35) * 1.8 + n * 0.35, 0, 1);
+    tmp.copy(cForest).lerp(cRock, rockiness);
+    if (snow) {
+      const line = 0.68 + n * 0.06;
+      if (t > line) tmp.lerp(cSnow, THREE.MathUtils.clamp((t - line) * 6, 0, 1));
+    }
+    colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }));
+  mesh.position.set(x, baseY + h / 2, z);
+  mesh.castShadow = true;
+  world.add(mesh);
+}
+
 function kHill(x, z, r, h) {
-  const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), MAT.forest);
-  c.position.set(x, TOP + 4.0 + h / 2 - 0.3, z);
-  c.castShadow = true;
-  world.add(c);
+  ruggedMountain(x, z, r, h, false, TOP + 3.7, 3 + x * 0.29 + z * 0.11);
 }
 kHill(-44, -8, 13, 10);
 kHill(-35, -16, 11, 13);
