@@ -448,8 +448,8 @@ function tree(x, z, s = 1) {
   return g;
 }
 const treeSpots = [
-  [-47.6, 1.35], [-44, 8.95], [-37, -10.85], [-36, 14.95], [-33, -12.85], [-30, 17.15], [-26, -16.85], [-28.3, 15.15],
-  [-19, -14.85], [-14, 5.15], [-9, -17.85], [-3, 1.75], [3, -16.85], [24, 7.95], [5.5, -1.5], [-46.8, 2.55], [-24.4, -0.65]
+  [-47.6, 1.35], [-44, 11.8], [-36, 14.95], [-27, -13.8], [-30, 17.15], [-26, -16.85], [-28.3, 15.15],
+  [-19, -14.85], [-13, 7.6], [-9, -14.9], [-3, 1.75], [3, -19.3], [24, 7.95], [4.5, 0.2], [-46.8, 2.55], [-24.4, -3.3], [-16.5, 2.5]
 ];
 treeSpots.forEach(([x, z], i) => world.add(tree(x, z, 0.9 + (i % 4) * 0.18)));
 
@@ -468,7 +468,7 @@ function house(x, z, roofMat) {
   g.rotation.y = (Math.random() - 0.5) * 0.5;
   return g;
 }
-[[-20, -19.85], [-14, 4.35], [-11, -19.85], [-8.5, 2.15], [-4, -19.85], [-25.5, -8.05], [-35, 3.15], [24, -5.65]].forEach(([x, z], i) =>
+[[-20, -16.4], [-14, 4.35], [-11, -14.5], [-8.5, 2.15], [-4, -13.2], [-25.5, -8.05], [-35, 3.15], [22.1, -5.65]].forEach(([x, z], i) =>
   world.add(house(x, z, i % 2 ? MAT.roofR : MAT.roofB)));
 
 /* ビル（市街地） */
@@ -1046,9 +1046,72 @@ const train = new THREE.Group();
     world.add(bush);
   });
 }
+/* 空き地の活用（2026-11-28 大型修正・段階5／本人フィードバック「空いているところをしっかり有効活用しよう」）:
+   川崎駅東の臨海部に倉庫・工場・タンク群（扇島・東扇島の臨海工業地帯のイメージ）、
+   南武線北側の線路沿いに工場2棟、北西（麻生区側）と中原区の住宅地に家を追加した。
+   あわせて線路・通り・川の帯に乗っていた家3棟・木7本を帯の外へ移設した（座標検証済み）。 */
+function factoryK(x, z, w, d, h, color) {
+  const g = new THREE.Group();
+  const wall = new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
+  g.add(box(w, h, d, wall, 0, h / 2, 0));
+  g.add(box(w + 0.3, 0.25, d + 0.3, MAT.gray, 0, h + 0.12, 0, false));
+  g.add(box(w * 0.7, 0.5, 0.06, winMatG, 0, h * 0.62, d / 2 + 0.03, false));
+  g.add(box(w * 0.7, 0.5, 0.06, winMatG, 0, h * 0.62, -d / 2 - 0.03, false));
+  const chim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0xb0563a, roughness: 0.9 }));
+  chim.position.set(w * 0.3, h + 1.1, 0);
+  chim.castShadow = true;
+  g.add(chim);
+  g.position.set(x, TOP + 4.0, z);
+  world.add(g);
+}
+function warehouseK(x, z, w, d, h, color) {
+  const g = new THREE.Group();
+  const wall = new THREE.MeshStandardMaterial({ color, roughness: 0.8 });
+  g.add(box(w, h, d, wall, 0, h / 2, 0));
+  const tri = new THREE.Shape();
+  tri.moveTo(-(d / 2 + 0.2), 0); tri.lineTo(d / 2 + 0.2, 0); tri.lineTo(0, 0.85); tri.closePath();
+  const roofGeo = new THREE.ExtrudeGeometry(tri, { depth: w + 0.25, bevelEnabled: false });
+  roofGeo.rotateY(Math.PI / 2);
+  roofGeo.translate(-(w + 0.25) / 2, 0, 0);
+  const roofMesh = new THREE.Mesh(roofGeo, MAT.roofB);
+  roofMesh.position.y = h;
+  roofMesh.castShadow = true;
+  g.add(roofMesh);
+  g.add(box(0.9, 1.3, 0.07, MAT.gray, -w * 0.25, 0.65, d / 2 + 0.03, false)); // シャッター
+  g.add(box(0.9, 1.3, 0.07, MAT.gray, w * 0.25, 0.65, d / 2 + 0.03, false));
+  g.position.set(x, TOP + 4.0, z);
+  world.add(g);
+}
+function tankK(x, z, r, h, color) {
+  const g = new THREE.Group();
+  const wall = new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.25 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 14), wall);
+  body.position.y = h / 2;
+  body.castShadow = true;
+  g.add(body);
+  const topD = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.02, r * 1.02, 0.12, 14), MAT.gray);
+  topD.position.y = h + 0.06;
+  g.add(topD);
+  g.position.set(x, TOP + 4.0, z);
+  world.add(g);
+}
+/* 臨海工業地帯（川崎駅東・港の付け根） */
+warehouseK(41, 3.5, 3.4, 3.0, 2.6, 0x9fb4c0);
+factoryK(41, 7.0, 3.4, 2.6, 3.2, 0xcac0ae);
+tankK(39.6, 0.9, 0.9, 1.7, 0xd8dde2);
+tankK(41.0, -0.3, 0.9, 1.7, 0xcfd6dd);
+/* 南武線北側の線路沿い工場 */
+factoryK(37.5, -16.2, 3.4, 2.4, 3.0, 0xb9c4c9);
+factoryK(42, -15.9, 3.4, 2.4, 3.4, 0xd0c6b2);
+/* 住宅の追加（麻生区側の丘陵住宅地と中原区） */
+world.add(house(-40.5, 12, MAT.roofR));
+world.add(house(-39.3, 9.2, MAT.roofB));
+world.add(house(-37.8, 8.8, MAT.roofR));
+world.add(house(-10.5, 5.8, MAT.roofB));
+
 /* 緑を増やす（低木と街路樹） */
 const bushMat = new THREE.MeshStandardMaterial({ color: 0x58a84e, roughness: 1 });
-[[-33, 4.95], [-26, 4.35], [-12, 1.75], [-5, 1.55], [2, 2.55], [18.5, 7.95], [23, 8.35], [30, 12.95], [37, 15.35]].forEach(([x, z], i) => {
+[[-33, 4.95], [-26, 4.35], [-12, 1.75], [-5, 1.55], [2, 2.55], [18.5, 7.95], [23, 8.35], [30, 12.95], [37, 15.35], [-8.5, 3.2]].forEach(([x, z], i) => {
   const b = new THREE.Mesh(new THREE.SphereGeometry(0.8 + (i % 3) * 0.25, 8, 6), bushMat);
   b.position.set(x, TOP + 4.5, z);
   b.castShadow = false;
