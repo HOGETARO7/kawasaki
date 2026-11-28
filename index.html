@@ -102,7 +102,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 /* ================= データ（ピンの3D位置は島の上の相対配置） ================= */
 const AREAS = [
-  { id: "shinyurigaoka", name: "新百合ヶ丘エリア", x: -37, z: -4, color: 0x3d7a52, spots: [
+  { id: "shinyurigaoka", name: "新百合ヶ丘エリア", x: -37, z: -4, labelLift: 2.6, color: 0x3d7a52, spots: [
     { name: "新百合ヶ丘駅 南口デッキ", kind: "mark", note: "小田急線の集合点", query: "新百合ヶ丘駅 神奈川県川崎市麻生区" },
     { name: "新百合ヶ丘エルミロード", kind: "facility", note: "駅前。カフェあり", query: "新百合ヶ丘エルミロード 神奈川県川崎市麻生区上麻生1-4-1" },
     { name: "イオンスタイル新百合ヶ丘", kind: "facility", note: "駅南側。フードコートで待てる", query: "イオンスタイル新百合ヶ丘 神奈川県川崎市麻生区上麻生1-19" }
@@ -111,7 +111,7 @@ const AREAS = [
     { name: "登戸駅 改札前（ドラえもん像）", kind: "mark", note: "小田急・JR南武線。駅のドラえもん装飾が目印", query: "登戸駅 神奈川県川崎市多摩区" },
     { name: "藤子・F・不二雄ミュージアム", kind: "facility", note: "日時指定の予約制。時間に余裕がある時用", query: "川崎市 藤子・F・不二雄ミュージアム 神奈川県川崎市多摩区長尾2-8-1", hp: "https://fujiko-museum.com/" }
   ]},
-  { id: "saginuma", name: "鷺沼エリア", x: -16, z: -1.8, color: 0x3d7377, spots: [
+  { id: "saginuma", name: "鷺沼エリア", x: -16, z: -1.8, labelLift: 2.6, color: 0x3d7377, spots: [
     { name: "鷺沼駅 改札前", kind: "mark", note: "田園都市線の集合点", query: "鷺沼駅 神奈川県川崎市宮前区" }
   ]},
   { id: "mizonokuchi", name: "溝の口エリア", x: -5, z: -3.7, color: 0x3f6d9e, spots: [
@@ -847,7 +847,13 @@ world.add(train2);
   [[38.65, 2.9], [39.85, 3.3], [41.05, 2.6]].forEach(([cx, h], i) => {
     const g = new THREE.Group();
     g.add(box(1.05, h, 1.4, cittaWalls[i], 0, h / 2, 0));
-    g.add(box(1.25, 0.18, 1.6, MAT.roofR, 0, h + 0.09, 0)); // テラコッタ屋根
+    // 切妻屋根（レビュー#19）: 平板スラブでは箱にしか見えなかったため、棟を南北中央に立てた2枚の傾斜スラブに変更
+    for (const sgn of [-1, 1]) {
+      const slab = box(1.3, 0.09, 0.98, MAT.roofR, 0, h + 0.32, sgn * 0.34, false);
+      slab.rotation.x = sgn * 0.62;
+      g.add(slab);
+    }
+    g.add(box(1.32, 0.1, 0.16, MAT.roofR, 0, h + 0.56, 0, false)); // 棟の笠木
     g.add(box(0.34, 0.5, 0.06, glassMatC, -0.26, h * 0.62, 0.73, false)); // 窓（南面）
     g.add(box(0.34, 0.5, 0.06, glassMatC, 0.26, h * 0.62, 0.73, false));
     const awn = box(1.1, 0.06, 0.5, MAT.roofR, 0, 0.95, 0.85, false); awn.rotation.x = 0.3; g.add(awn); // 日よけ
@@ -859,13 +865,14 @@ world.add(train2);
      塔を7.0へ高くし、盤を半径0.34へ拡大して時計の針（短針・長針）を付け、南北両面に盤を出す。 */
   const ct = new THREE.Group();
   ct.add(box(0.8, 7.0, 0.8, brickMat, 0, 3.5, 0));
+  ct.add(box(1.18, 1.2, 1.18, brickMat, 0, 5.9, 0)); // 時計室（レビュー#19: 盤を大きく載せるため塔身より広げる）
   const handMat = new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.6 });
-  [0.42, -0.42].forEach(fz => {
-    const ctFace = new THREE.Mesh(new THREE.CircleGeometry(0.34, 20), MAT.white);
+  [0.6, -0.6].forEach(fz => {
+    const ctFace = new THREE.Mesh(new THREE.CircleGeometry(0.44, 20), MAT.white);
     ctFace.position.set(0, 5.9, fz); if (fz < 0) ctFace.rotation.y = Math.PI; ct.add(ctFace);
     const sgn = fz > 0 ? 1 : -1;
-    const hourH = box(0.05, 0.2, 0.02, handMat, 0, 5.98, fz + sgn * 0.02, false); hourH.rotation.z = -0.7; ct.add(hourH);
-    const minH = box(0.04, 0.28, 0.02, handMat, 0.07, 5.9, fz + sgn * 0.02, false); minH.rotation.z = -Math.PI / 2 + 0.35; ct.add(minH);
+    const hourH = box(0.06, 0.26, 0.02, handMat, 0, 6.0, fz + sgn * 0.02, false); hourH.rotation.z = -0.7; ct.add(hourH);
+    const minH = box(0.05, 0.36, 0.02, handMat, 0.09, 5.9, fz + sgn * 0.02, false); minH.rotation.z = -Math.PI / 2 + 0.35; ct.add(minH);
   });
   const ctRoof = cone(0.78, 1.1, MAT.roofB, 0, 7.55, 0, 4); ctRoof.rotation.y = Math.PI / 4; ct.add(ctRoof);
   ct.position.set(42.05, TOP + 4.12, 2.22);
@@ -1066,7 +1073,7 @@ function makePin(area, i) {
   g.add(head, inner, tip);
   const label = makeLabelSprite(area.name.replace("エリア", ""), "#" + area.color.toString(16).padStart(6, "0"));
   label.scale.set(11.5, 3.8, 1);
-  label.position.y = 10.9;
+  label.position.y = 10.9 + (area.labelLift || 0); // 近接ペア（新百合ヶ丘/登戸、鷺沼/溝の口）は片方を持ち上げて重なりを避ける（レビュー#19）
   g.add(label);
   g.position.set(area.x, TOP + 4.0, area.z);
   g.userData = { area, phase: i * 0.7, baseY: TOP + 4.0, hitMeshes: [head, tip] };
