@@ -77,6 +77,7 @@
 </div>
 <div class="hint">ドラッグ：回転 ／ ピンチ・ホイール：拡大・縮小 ／ ピンをタップ：スポット表示</div>
 <button class="reset-btn" id="resetBtn">視点をリセット</button>
+<button class="reset-btn" id="nightBtn" style="bottom: 58px;">🌙 夜にする</button>
 <div class="loading" id="loading">島を組み立て中…</div>
 
 <div class="card" id="card">
@@ -170,7 +171,8 @@ controls.maxDistance = 240;
 controls.maxPolarAngle = Math.PI * 0.55;
 controls.target.set(0, 0, 0);
 
-scene.add(new THREE.HemisphereLight(0xd8ecff, 0x6a9a5f, 0.95));
+const hemi = new THREE.HemisphereLight(0xd8ecff, 0x6a9a5f, 0.95);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2d8, 1.6);
 sun.position.set(60, 90, 40);
 sun.castShadow = true;
@@ -863,6 +865,61 @@ const birdsK = [];
     u.pivotR.rotation.z = -flap;
   }
 })();
+
+
+/* ================= 夜モード（衛星写真の夜マップ風） ================= */
+const bgDayTex = scene.background;
+const bgNightTex = (() => {
+  const c = document.createElement("canvas");
+  c.width = 4; c.height = 512;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, "#040814");
+  grad.addColorStop(0.6, "#0a1c33");
+  grad.addColorStop(1, "#14304d");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 4, 512);
+  return new THREE.CanvasTexture(c);
+})();
+function scatterPoints(count, gen, color, size) {
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = gen(i);
+    pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+  pts.visible = false;
+  return pts;
+}
+const cityLights = scatterPoints(430, () => {
+  const r = Math.random();
+  if (r < 0.68) return [-54 + Math.random() * (48 - -54), 4.1 + 0.6 + Math.random() * 5.2, -14 + Math.random() * (16 - -14)];
+  if (r < 0.86) return [-54 + Math.random() * (48 - -54), 4.1 + 0.7 + Math.random() * 1.2, 5 + (Math.random() - 0.5) * 2.4];
+  return [24 + (Math.random() - 0.5) * 16, 4.1 + 0.6 + Math.random() * 7.5, 0 + (Math.random() - 0.5) * 12];
+}, 0xffb45e, 1.35);
+world.add(cityLights);
+const stars = scatterPoints(260, () => {
+  const a = Math.random() * Math.PI * 2, e = 0.25 + Math.random() * 1.2, R = 360;
+  return [Math.cos(a) * Math.cos(e) * R, Math.sin(e) * R, Math.sin(a) * Math.cos(e) * R];
+}, 0xffffff, 1.5);
+scene.add(stars);
+let isNight = false;
+const nightBtn = document.getElementById("nightBtn");
+function setNight(on) {
+  isNight = on;
+  sun.intensity = on ? 0.12 : 1.6;
+  sun.color.set(on ? 0xa8c4ff : 0xfff2d8);
+  hemi.intensity = on ? 0.22 : 0.95;
+  scene.background = on ? bgNightTex : bgDayTex;
+  scene.fog.color.set(on ? 0x0a1a2e : 0xd6ecf7);
+  cityLights.visible = on;
+  stars.visible = on;
+  if (typeof facadeMat !== "undefined") facadeMat.emissiveIntensity = on ? 0.85 : 0;
+  nightBtn.textContent = on ? "☀️ 昼にする" : "🌙 夜にする";
+}
+nightBtn.addEventListener("click", () => setNight(!isNight));
 
 /* ================= アニメーション ================= */
 const clock = new THREE.Clock();
