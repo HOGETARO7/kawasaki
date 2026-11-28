@@ -162,16 +162,16 @@ scene.fog = new THREE.Fog(0xd6ecf7, 200, 430);
   scene.background = new THREE.CanvasTexture(c);
 }
 
-scene.fog = new THREE.Fog(0xd7e5ee, 200, 520);
+scene.fog = new THREE.Fog(0xd7e5ee, 250, 640);
 const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 1000);
-const CAM_HOME = new THREE.Vector3(62, 70, 130);
+const CAM_HOME = new THREE.Vector3(76, 86, 160); // スケール1.65倍に合わせて後退（旧 62,70,130）
 camera.position.copy(CAM_HOME);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.minDistance = 35;
-controls.maxDistance = 340;
+controls.maxDistance = 430;
 controls.maxPolarAngle = Math.PI * 0.55;
 controls.target.set(0, 0, 0);
 
@@ -180,8 +180,8 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2d8, 1.35);
 sun.position.set(60, 90, 40);
 sun.castShadow = true;
-sun.shadow.camera.left = -90; sun.shadow.camera.right = 90;
-sun.shadow.camera.top = 90; sun.shadow.camera.bottom = -90;
+sun.shadow.camera.left = -115; sun.shadow.camera.right = 115;
+sun.shadow.camera.top = 115; sun.shadow.camera.bottom = -115;
 sun.shadow.mapSize.set(1024, 1024);
 scene.add(sun);
 
@@ -219,7 +219,7 @@ function cone(r, h, mat, x, y, z, seg = 4) {
 /* 島全体をゆっくり浮遊させるグループ */
 const world = new THREE.Group();
 scene.add(world);
-world.scale.set(1.35, 1.35, 1.35);
+world.scale.set(1.65, 1.65, 1.65); // 2026-11-28 本人指示で拡大（1.35→1.65）: 細部を作り込む余地を増やす
 const TOP = 0; // 島の上面の高さ
 
 /* ================= 島の地形 ================= */
@@ -790,9 +790,61 @@ const haneda = new THREE.Group();
   under.rotation.x = Math.PI;
   under.position.y = -5;
   haneda.add(under);
-  const runway = box(13, 0.5, 3.4, MAT.gray, 0, 2.4, 0);
-  haneda.add(runway);
-  haneda.add(box(2.6, 3.4, 2.6, MAT.white, -4, 4, 4));
+  /* 空港の作り替え（2026-11-28 本人指示・レビュー#15）: 白箱1個＋滑走路の板だったものを、
+     滑走路標識・誘導路・駐機場（エプロン）・ターミナル・管制塔・駐機中の飛行機・ボーディングブリッジで
+     空港らしく作り直す。地表は y≈2.3、エプロン上面は 2.54 を基準にする。 */
+  const asphaltH = new THREE.MeshStandardMaterial({ color: 0x454b52, roughness: 0.95 });
+  const concreteH = new THREE.MeshStandardMaterial({ color: 0xb9bcbe, roughness: 1 });
+  const glassH = new THREE.MeshStandardMaterial({ color: 0x39566b, roughness: 0.15, metalness: 0.35 });
+  const termWallH = new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.85 });
+  // 滑走路（x方向・z=-1.5）: 本体＋両端のスレッショルド帯＋センターライン破線＋縁の白線＋誘導灯
+  haneda.add(box(15.5, 0.5, 3.4, asphaltH, 0, 2.4, -1.5));
+  for (const sx of [-7.1, 7.1]) for (let i = 0; i < 4; i++)
+    haneda.add(box(0.55, 0.06, 0.5, MAT.white, sx, 2.68, -2.7 + i * 0.8, false));
+  for (let x = -6; x <= 6; x += 1.7) haneda.add(box(0.95, 0.06, 0.26, MAT.white, x, 2.68, -1.5, false));
+  for (const ez of [-3.05, 0.05]) haneda.add(box(15.5, 0.06, 0.18, MAT.white, 0, 2.68, ez, false));
+  const edgeLightGeo = new THREE.SphereGeometry(0.11, 8, 6);
+  const edgeLightMat = new THREE.MeshStandardMaterial({ color: 0xfff2b0, emissive: 0xffdf7a, emissiveIntensity: 1.2 });
+  for (let x = -7.2; x <= 7.2; x += 2.4) for (const ez of [-3.2, 0.2]) {
+    const el = new THREE.Mesh(edgeLightGeo, edgeLightMat); el.position.set(x, 2.72, ez); haneda.add(el);
+  }
+  // 誘導路（滑走路とエプロンをつなぐ帯＋黄色のセンターライン）
+  haneda.add(box(2.2, 0.22, 3.4, concreteH, 1.2, 2.42, 1.3, false));
+  haneda.add(box(0.22, 0.06, 3.4, new THREE.MeshStandardMaterial({ color: 0xd9a92c, roughness: 0.8 }), 1.2, 2.56, 1.3, false));
+  // エプロン（駐機場）
+  haneda.add(box(13.5, 0.24, 4.8, concreteH, 0.5, 2.42, 4.0, false));
+  // ターミナルビル: 壁＋ガラス帯（2段）＋屋根スラブ＋入口ひさし＋屋上設備。白箱にしない
+  haneda.add(box(10.5, 2.3, 2.8, termWallH, -0.5, 3.69, 5.9));
+  haneda.add(box(10.54, 0.62, 2.84, glassH, -0.5, 4.15, 5.9, false));
+  haneda.add(box(10.54, 0.5, 2.84, glassH, -0.5, 3.28, 5.9, false));
+  haneda.add(box(11.1, 0.28, 3.3, MAT.gray, -0.5, 4.98, 5.9));
+  haneda.add(box(3.2, 0.16, 1.1, glassH, -0.5, 2.95, 4.15, false)); // 入口ひさし
+  haneda.add(box(1.1, 0.5, 0.9, MAT.gray, -3.4, 5.35, 5.9, false)); // 屋上設備
+  haneda.add(box(0.8, 0.38, 0.7, MAT.gray, 1.8, 5.3, 5.9, false));
+  // 管制塔: シャフト＋ガラス張りの管制室＋屋根
+  const towerShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 5.4, 10), termWallH);
+  towerShaft.position.set(-7.6, 5.24, 5.6); towerShaft.castShadow = true; haneda.add(towerShaft);
+  const towerCab = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.85, 0.95, 10), glassH);
+  towerCab.position.set(-7.6, 8.35, 5.6); haneda.add(towerCab);
+  const towerRoof = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.18, 10), MAT.gray);
+  towerRoof.position.set(-7.6, 8.92, 5.6); haneda.add(towerRoof);
+  // 駐機中の飛行機（胴体・主翼・尾翼・垂直尾翼・コックピット窓）とボーディングブリッジ
+  function parkedPlane(tailColor) {
+    const g = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.35 });
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.52, 3.1, 4, 10), bodyMat);
+    body.rotation.z = Math.PI / 2; body.position.y = 0.62; g.add(body);
+    g.add(box(1.7, 0.14, 4.6, new THREE.MeshStandardMaterial({ color: 0xd5e2ee, roughness: 0.5 }), -0.2, 0.55, 0));
+    g.add(box(0.95, 1.05, 0.14, new THREE.MeshStandardMaterial({ color: tailColor, roughness: 0.5 }), -1.95, 1.15, 0));
+    g.add(box(0.8, 0.12, 1.9, new THREE.MeshStandardMaterial({ color: 0xd5e2ee, roughness: 0.5 }), -1.95, 0.62, 0));
+    g.add(box(0.5, 0.3, 0.9, glassH, 1.95, 0.85, 0, false)); // コックピット窓
+    g.add(box(3.1, 0.34, 0.56, glassH, 0.1, 0.88, 0, false)); // 客室窓帯
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    return g;
+  }
+  const pp1 = parkedPlane(0xff9f2e); pp1.position.set(2.4, 2.54, 3.3); pp1.rotation.y = 0.12; haneda.add(pp1);
+  const pp2 = parkedPlane(0x2b6cb0); pp2.position.set(6.3, 2.54, 3.5); pp2.rotation.y = -0.08; haneda.add(pp2);
+  for (const bx of [1.3, 5.4]) haneda.add(box(0.55, 0.5, 1.5, concreteH, bx, 3.35, 4.35, false)); // ブリッジ
   haneda.position.set(86, 10, -38);
   scene.add(haneda);
 }
