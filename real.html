@@ -181,8 +181,8 @@ async function initCamera() {
   } catch (e) {}
   if (!target) target = KAWASAKI_WARD_CENTER;
   viewer.camera.setView({
-    destination: Cesium.Cartesian3.fromDegrees(target.lon, target.lat - 0.012, 1600),
-    orientation: { heading: Cesium.Math.toRadians(0), pitch: Cesium.Math.toRadians(-42), roll: 0 }
+    destination: Cesium.Cartesian3.fromDegrees(target.lon, target.lat - 0.006, 1000),
+    orientation: { heading: Cesium.Math.toRadians(0), pitch: Cesium.Math.toRadians(-48), roll: 0 }
   });
 }
 
@@ -201,8 +201,11 @@ async function loadSpots() {
       el.className = "spot pending"; el.textContent = spot.name;
       const small = document.createElement("small"); small.textContent = spot.note; el.appendChild(small);
       spotsBox.appendChild(el);
+      let fetched = false;
       try {
-        const { hit, fetched } = await geocode(spot.query, spot.fallback);
+        const r = await geocode(spot.query, spot.fallback);
+        fetched = r.fetched;
+        const hit = r.hit;
         if (!hit) { el.className = "spot failed"; small.textContent = spot.note + "（位置が見つかりませんでした）"; }
         else {
           const entity = viewer.entities.add({
