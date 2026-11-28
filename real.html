@@ -143,7 +143,12 @@ const IN_KAWASAKI = (lon, lat) => lon >= 139.47 && lon <= 139.76 && lat >= 35.48
 async function geocodeOne(query) {
   if (cache[query]) return { hit: cache[query], fetched: false };
   const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=jp&viewbox=139.47,35.66,139.76,35.48&bounded=1&q=" + encodeURIComponent(query);
-  const res = await fetch(url, { headers: { "Accept": "application/json" } });
+  /* タイムアウト無しだと応答がぶら下がったときにスポット読み込み全体が止まる（2026-11-29 公開確認で再現）。15秒で打ち切って次へ進む */
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 15000);
+  let res;
+  try { res = await fetch(url, { headers: { "Accept": "application/json" }, signal: ctl.signal }); }
+  finally { clearTimeout(timer); }
   if (!res.ok) throw new Error("Nominatim " + res.status);
   const data = await res.json();
   if (!data.length) return { hit: null, fetched: true };
@@ -166,18 +171,19 @@ async function geocode(query, fallback) {
   return { hit: null, fetched };
 }
 
+/* 初期カメラのフォールバック先: 川崎区の重心（国土数値情報N03実データから算出済みの区名ラベル位置と同一地点） */
+const KAWASAKI_WARD_CENTER = { lon: 139.7346, lat: 35.52183 };
 async function initCamera() {
+  let target = null;
   try {
     const { hit } = await geocode("川崎駅 神奈川県川崎市川崎区駅前本町");
-    if (hit) {
-      viewer.camera.setView({
-        destination: Cesium.Cartesian3.fromDegrees(hit.lon, hit.lat - 0.012, 1600),
-        orientation: { heading: Cesium.Math.toRadians(0), pitch: Cesium.Math.toRadians(-42), roll: 0 }
-      });
-      return;
-    }
+    if (hit) target = hit;
   } catch (e) {}
-  setStatus("初期位置のジオコーディングに失敗しました。PLATEAUの表示は継続します。");
+  if (!target) target = KAWASAKI_WARD_CENTER;
+  viewer.camera.setView({
+    destination: Cesium.Cartesian3.fromDegrees(target.lon, target.lat - 0.012, 1600),
+    orientation: { heading: Cesium.Math.toRadians(0), pitch: Cesium.Math.toRadians(-42), roll: 0 }
+  });
 }
 
 const spotsBox = document.getElementById("spots");
