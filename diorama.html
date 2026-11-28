@@ -107,7 +107,7 @@ const AREAS = [
     { name: "新百合ヶ丘エルミロード", kind: "facility", note: "駅前。カフェあり", query: "新百合ヶ丘エルミロード 神奈川県川崎市麻生区上麻生1-4-1" },
     { name: "イオンスタイル新百合ヶ丘", kind: "facility", note: "駅南側。フードコートで待てる", query: "イオンスタイル新百合ヶ丘 神奈川県川崎市麻生区上麻生1-19" }
   ]},
-  { id: "noborito", name: "登戸エリア", x: -28, z: -13.05, labelDx: -3.0, color: 0xc26a2d, spots: [
+  { id: "noborito", name: "登戸エリア", x: -28, z: -19.5, labelDx: -3.0, color: 0xc26a2d, spots: [
     { name: "登戸駅 改札前（ドラえもん像）", kind: "mark", note: "小田急・JR南武線。駅のドラえもん装飾が目印", query: "登戸駅 神奈川県川崎市多摩区" },
     { name: "藤子・F・不二雄ミュージアム", kind: "facility", note: "日時指定の予約制。時間に余裕がある時用", query: "川崎市 藤子・F・不二雄ミュージアム 神奈川県川崎市多摩区長尾2-8-1", hp: "https://fujiko-museum.com/" }
   ]},
@@ -475,7 +475,7 @@ function house(x, z, roofMat) {
 const buildingCols = [0xf7ead0, 0xdfe9f2, 0xf6d9c8, 0xe3f0d8, 0xf2e3f0];
 const plinthMatK = new THREE.MeshStandardMaterial({ color: 0x8a8d90, roughness: 0.9 });
 /* 町ビル配置: 実輪郭の内側で線路帯・メイン通り・占有ゾーンを避けて検証したセル（2026-11-28 リアル化） */
-const gridCells = [[-36.2, 10.75], [-32.6, -7.26], [-30.8, 7.15], [-27.2, -14.46], [-21.8, -10.85], [-16.4, -10.85], [-11.0, -10.85]];
+const gridCells = [[-36.2, 10.75], [-30, -6.5], [-30.8, 7.15], [-23, -12.5], [-21.8, -10.85], [-16.4, -10.85], [-11.0, -10.85]];
 const winMatG = new THREE.MeshStandardMaterial({ color: 0x476274, roughness: 0.3, metalness: 0.15 });
 gridCells.forEach(([bx, bz], i) => {
   const h = 4 + ((i * 7) % 9);
@@ -741,20 +741,111 @@ const railGroup = new THREE.Group();
   
 }
 world.add(railGroup);
-/* 小田急線: 登戸で南武線と交差し、北西-北東を結ぶ */
-const ODAKYU_PTS = [[-44, -2.5], [-40, -6.2], [-28, -11.56], [-19, -14.2]];
+/* 小田急線（小田原線）: 新百合ヶ丘から北東へ進み、登戸で南武線と交差して多摩川を渡り島の北縁へ抜ける。
+   2026-11-28 本人フィードバック（「川崎mapに小田急線も追加」「小田急線がない」）を受けて再構築。
+   旧ルートは多摩川の帯に沈んで見えなかったため、川の南側を走る実ルートに引き直し、
+   多摩川の橋梁・新百合ヶ丘の駅舎・各駅のホーム・専用の2両編成を追加した。
+   停車駅: 新百合ヶ丘（駅舎＋ホーム）・百合ヶ丘・読売ランド前・生田（ホーム）／向ヶ丘遊園・登戸は交差部とピンで表現。
+   配置は座標検証済み（川の帯・南武線の帯・町ビルとの離隔を確認）。 */
+const ODAKYU_PTS = [[-49.5, -1.5], [-42, -4.6], [-37, -5.6], [-33.5, -9.8], [-31, -13.8], [-29.8, -17.6], [-28.6, -19.9], [-25.8, -23.9], [-23.8, -26.2], [-22.3, -28.8]];
 const ODA_LENS = [0];
 for (let i = 1; i < ODAKYU_PTS.length; i++) ODA_LENS.push(ODA_LENS[i - 1] + Math.hypot(ODAKYU_PTS[i][0] - ODAKYU_PTS[i - 1][0], ODAKYU_PTS[i][1] - ODAKYU_PTS[i - 1][1]));
 {
-  const odaB = new THREE.MeshStandardMaterial({ color: 0x9a8f80, roughness: 1 });
-  const odaR = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.35, metalness: 0.7 });
+  const odaB = new THREE.MeshStandardMaterial({ color: 0x8d9299, roughness: 1 });
+  const odaR = new THREE.MeshStandardMaterial({ color: 0x565d63, roughness: 0.5, metalness: 0.5 });
   for (let i = 0; i < ODAKYU_PTS.length - 1; i++) {
-    const ax = ODAKYU_PTS[i][0], az = ODAKYU_PTS[i][1], bx = ODAKYU_PTS[i + 1][0], bz = ODAKYU_PTS[i + 1][1];
-    const mx = (ax + bx) / 2, mz = (az + bz) / 2, len = Math.hypot(bx - ax, bz - az), ang = -Math.atan2(bz - az, bx - ax);
-    const b = box(len + 0.4, 0.3, 3.4, odaB, mx, TOP + 4.1, mz, false); b.rotation.y = ang; world.add(b);
-    for (const dz of [-0.8, 0.8]) { const r = box(len + 0.4, 0.16, 0.22, odaR, mx + dz * Math.sin(ang), TOP + 4.32, mz + dz * Math.cos(ang), false); r.rotation.y = ang; world.add(r); }
+    const [ax, az] = ODAKYU_PTS[i], [bx, bz] = ODAKYU_PTS[i + 1];
+    const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+    const len = Math.hypot(bx - ax, bz - az);
+    const ang = -Math.atan2(bz - az, bx - ax);
+    const seg = new THREE.Group();
+    seg.add(box(len + 0.4, 0.3, 3.4, odaB, 0, 0, 0));
+    for (const off of [-0.8, 0.8]) {
+      const r = box(len + 0.4, 0.14, 0.24, odaR, 0, 0.22, off, false);
+      seg.add(r);
+    }
+    seg.position.set(mx, TOP + 4.14, mz);
+    seg.rotation.y = ang;
+    world.add(seg);
   }
 }
+/* 多摩川の橋梁（登戸〜対岸）: 橋桁＋側桁＋橋脚 */
+{
+  const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x7d8894, roughness: 0.6, metalness: 0.4 });
+  const bg = new THREE.Group();
+  bg.add(box(8.2, 0.5, 4.6, bridgeMat, 0, 0, 0));
+  for (const off of [-2.1, 2.1]) bg.add(box(8.2, 0.7, 0.3, bridgeMat, 0, 0.55, off, false));
+  for (const px of [-2.4, 2.4]) {
+    const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.45, 1.4, 10), bridgeMat);
+    pier.position.set(px, -0.85, 0);
+    bg.add(pier);
+  }
+  bg.position.set(-24.05, TOP + 3.85, -26.4);
+  bg.rotation.y = 0.958;
+  world.add(bg);
+}
+/* 新百合ヶ丘の駅舎 */
+{
+  const g = new THREE.Group();
+  g.add(box(6.5, 2.8, 3.5, MAT.white, 0, 1.4, 0));
+  g.add(box(7.0, 0.45, 4.0, MAT.roofB, 0, 3.0, 0));
+  g.add(box(6.54, 0.8, 3.54, winMatG, 0, 1.9, 0, false));
+  g.add(box(1.1, 1.6, 0.08, MAT.gray, 0, 0.8, -1.76, false));
+  g.position.set(-36.5, TOP + 4.0, 0.9);
+  world.add(g);
+}
+/* 各駅のホーム（屋根付き） */
+function platformOda(x, z, ang) {
+  const g = new THREE.Group();
+  g.add(box(5.2, 0.55, 1.5, new THREE.MeshStandardMaterial({ color: 0xcfd4d9, roughness: 0.9 }), 0, 0.28, 0));
+  g.add(box(5.2, 0.09, 0.3, MAT.white, 0, 0.6, -0.62, false));
+  g.add(box(4.4, 0.14, 1.9, MAT.roofB, 0, 2.45, 0));
+  for (const px of [-1.6, 1.6]) g.add(box(0.16, 1.9, 0.16, MAT.gray, px, 1.5, 0));
+  g.position.set(x, TOP + 4.05, z);
+  g.rotation.y = ang;
+  world.add(g);
+}
+platformOda(-36.5, -3.0, 0.549);   // 新百合ヶ丘
+platformOda(-33.4, -6.7, 0.876);   // 百合ヶ丘
+platformOda(-29.0, -12.55, 1.012); // 読売ランド前
+platformOda(-26.5, -17.4, 1.09);   // 生田
+/* 小田急の電車（2両編成・3000形イメージ: 銀色の車体＋青帯）。原点は編成の中心 */
+const train2 = (() => {
+  const g = new THREE.Group();
+  const steel = new THREE.MeshStandardMaterial({ color: 0xd7dade, roughness: 0.35, metalness: 0.45 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x2e4a5e, roughness: 0.2, metalness: 0.3 });
+  const blue = new THREE.MeshStandardMaterial({ color: 0x00418e, roughness: 0.5 });
+  const darkM = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.8 });
+  const wheelGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.18, 10);
+  function odaCar(cabDir) {
+    const car = new THREE.Group();
+    car.add(box(5.6, 2.0, 2.4, steel, 0, 1.62, 0));
+    car.add(box(5.64, 0.72, 2.44, glass, 0, 2.05, 0, false));
+    car.add(box(5.64, 0.3, 2.44, blue, 0, 1.3, 0, false));
+    car.add(box(5.3, 0.28, 2.1, MAT.gray, 0, 2.76, 0, false));
+    car.add(box(4.9, 0.45, 2.0, darkM, 0, 0.4, 0, false));
+    for (const bx of [-1.8, 1.8]) for (const wz of [-0.95, 0.95]) {
+      const w = new THREE.Mesh(wheelGeo, darkM);
+      w.rotation.x = Math.PI / 2;
+      w.position.set(bx, 0.3, wz);
+      car.add(w);
+    }
+    if (cabDir !== 0) {
+      car.add(box(0.1, 0.75, 1.9, glass, cabDir * 2.83, 2.05, 0, false));
+      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), MAT.light);
+      hl.position.set(cabDir * 2.86, 1.25, 0.6); car.add(hl);
+      const hl2 = hl.clone(); hl2.position.z = -0.6; car.add(hl2);
+    }
+    return car;
+  }
+  const c1 = odaCar(1); c1.position.x = 2.95; g.add(c1);
+  const c2 = odaCar(-1); c2.position.x = -2.95; g.add(c2);
+  g.add(box(0.4, 1.7, 1.8, darkM, 0, 1.55, 0, false));
+  return g;
+})();
+train2.position.set(-44, TOP + 4.35, -3.06);
+world.add(train2);
+
 /* 川崎駅舎 */
 {
   const g = new THREE.Group();
@@ -832,9 +923,6 @@ const train = new THREE.Group();
   train.position.set(-28, TOP + 4.35, -11.85 + bendZ(-28));
   world.add(train);
 }
-const train2 = train.clone();
-train2.position.set(-40, TOP + 4.35, -6.2);
-world.add(train2);
 /* ミューザ川崎（円形のホール）: 2026-11-28 レビュー#17で半径3.8→2.9へ縮小。
    旧サイズでは南端が線路帯の南縁に約0.9掛かり、東側にラ チッタデッラを置く余地も無かったため。 */
 {
