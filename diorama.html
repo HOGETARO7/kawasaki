@@ -316,9 +316,32 @@ const river = new THREE.Mesh(riverGeo, new THREE.MeshStandardMaterial({ map: riv
 river.position.y = TOP + 3.95;
 world.add(river);
 
-/* 海（港の先） */
-const sea = box(14, 0.4, 22, MAT.water, 64, TOP + 3.6, -2, false);
-world.add(sea);
+/* 海（港の先）: 角張った板だと空に浮く四角に見えるため、輪郭を波打たせた有機形状の水面にして島の東端に重ね、
+   岸とつながって見えるようにする（2026-11-28 レビュー#13）。中心(62,-2)、半径x13/z10に±12%のうねり。
+   西端は x=49 で島の東端(53.7)より内側まで入り込み、水面 y=3.65 は地表(約4.0)より低くしてある。 */
+{
+  const seaPts = [];
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2;
+    const wob = 1 + 0.12 * Math.sin(a * 3 + 1.2) + 0.06 * Math.sin(a * 5 + 0.4);
+    seaPts.push([62 + Math.cos(a) * 13 * wob, -2 + Math.sin(a) * 10 * wob]);
+  }
+  function seaLayer(scale, y, mat) {
+    const s = new THREE.Shape();
+    seaPts.forEach(([px, pz], i) => {
+      const wx = 62 + (px - 62) * scale, wz = -(-2 + (pz + 2) * scale); // Shapeは (x, -z) で作る
+      if (i === 0) s.moveTo(wx, wz); else s.lineTo(wx, wz);
+    });
+    s.closePath();
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), mat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = y;
+    m.receiveShadow = true;
+    world.add(m);
+  }
+  seaLayer(1.045, TOP + 3.42, new THREE.MeshStandardMaterial({ color: 0x2e648c, roughness: 0.5 })); // 影色の縁（厚み代わり）
+  seaLayer(1.0, TOP + 3.65, MAT.water);
+}
 
 /* ================= 小物 ================= */
 /* 木 */
@@ -465,11 +488,14 @@ const fallTex = new THREE.CanvasTexture(fallTexCanvas);
 fallTex.wrapS = fallTex.wrapT = THREE.RepeatWrapping;
 function waterfall(x, z, w = 4) {
   const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(w, 17),
-    new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false })
+    new THREE.PlaneGeometry(w, 10.5),
+    new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false })
   );
   m.material.map.repeat.set(1, 2);
-  m.position.set(x, TOP - 4.5, z);
+  /* 長さ17だと島の下面に「帯」が垂れて見えるため 10.5 に短縮し、上端を縁(約3.9)に合わせ、
+     下端が岩錐側へ寄るよう内側へ 0.2rad 傾ける（2026-11-28 レビュー#13） */
+  m.position.set(x, TOP - 1.3, z);
+  m.rotation.x = 0.2;
   world.add(m);
   return m;
 }
@@ -524,19 +550,30 @@ function bridge(x) {
 }
 bridge(-27);
 bridge(9);
-/* 等々力緑地のスタジアム（小杉の北） */
+/* 等々力緑地のスタジアム: 旧位置(11,-4.9・半径2.7)は武蔵小杉駅舎(9,-6.5・8×5.5)と線路帯・メイン通りに重なっていたため、
+   座標検証で空きが確認できた線路と通りの間の帯 (2.5,-5.35) へ正式移設し、半径1.35のコンパクトなスタジアムとして作り直した。
+   離隔(2026-11-28 レビュー#13、shapely検証): 線路帯0.15以上／車の走行帯(通り中心±1.75)0.25以上／細型ビル0.4／小杉駅舎0.5。
+   置き場所確保のため、パレット住宅1軒を (3,-5.5) から (-5.2,-5.9) へ移設（そちらの離隔も検証済み）。 */
 {
+  const SX = 2.5, SZ = -5.35;
   const ring = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.5, 2.7, 1.4, 18, 1, true),
+    new THREE.CylinderGeometry(1.35, 1.45, 1.15, 18, 1, true),
     new THREE.MeshStandardMaterial({ color: 0xdfe9f2, roughness: 0.8, side: THREE.DoubleSide })
   );
-  ring.position.set(11, TOP + 4.7, -4.9);
+  ring.position.set(SX, TOP + 4.55, SZ);
   ring.castShadow = true;
   world.add(ring);
-  const pitch = new THREE.Mesh(new THREE.CircleGeometry(2.3, 18), MAT.leaf);
+  const pitch = new THREE.Mesh(new THREE.CircleGeometry(1.3, 18), MAT.leaf);
   pitch.rotation.x = -Math.PI / 2;
-  pitch.position.set(11, TOP + 4.15, -4.9);
+  pitch.position.set(SX, TOP + 4.12, SZ);
   world.add(pitch);
+  /* 照明塔4基（等々力の夜景の目印）。ポール位置は中心から対角±0.88で、フットプリント半径1.35の内側に収まる */
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x8a929c, roughness: 0.6, metalness: 0.4 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xf5f2df, roughness: 0.4, emissive: 0x555038, emissiveIntensity: 0.4 });
+  for (const [dx, dz] of [[-0.88, -0.88], [0.88, -0.88], [-0.88, 0.88], [0.88, 0.88]]) {
+    world.add(box(0.09, 2.6, 0.09, poleMat, SX + dx, TOP + 5.3, SZ + dz, false));
+    world.add(box(0.42, 0.22, 0.1, lampMat, SX + dx, TOP + 6.65, SZ + dz, false));
+  }
 }
 
 
@@ -1293,7 +1330,7 @@ function paletteHouse(x, z, base, spec, s) {
   g.position.set(x, base, z);
   return g;
 }
-[[-44.5, 2.7], [-9, -6.3], [3, -5.5], [38, 12], [-17, 2.6]].forEach(([x, z], i) => {
+[[-44.5, 2.7], [-9, -6.3], [-5.2, -5.9], [38, 12], [-17, 2.6]].forEach(([x, z], i) => {
   world.add(paletteHouse(x, z, TOP + 4.0, HOUSE_PALETTE[(i + 3) % HOUSE_PALETTE.length], [0.97, 1.05, 0.9, 1.1, 1][i % 5]));
 });
 
