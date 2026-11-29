@@ -1366,7 +1366,8 @@ function cloudTexture() {
 const cloudTex = cloudTexture();
 const clouds = [];
 for (let i = 0; i < 12; i++) {
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.92, depthWrite: false }));
+  /* fog:false: 雲はカメラから遠く、シーンフォグがテクスチャの陰を背景色へ溶かして淡く見せるため、雲だけフォグの対象外にする（レビュー#41追補2） */
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.92, depthWrite: false, fog: false }));
   const s = 22 + (i % 5) * 7;
   sp.scale.set(s, s / 2, 1);
   /* 雲は岩錐の先端（scene座標で y≈-48）より下に置く: 雲が岩錐の中央部（y=-28〜-10）の手前を横切ると、白い拡散状に岩肌の模様を覆って薄れて見える（レビュー#40）。上面を隠さない（レビュー#30）に加え、下面も覆わない高さにする */
