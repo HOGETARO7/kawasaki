@@ -687,11 +687,11 @@ function fallGeometry(w, seed) {
   geo.userData.avgLen = lens.reduce((a, b) => a + b, 0) / lens.length;
   return geo;
 }
-function waterfall(x, z, w = 4, mistBoost = 1) {
+function waterfall(x, z, w = 4, mistBoost = 1, fallOpacity = 0.72) {
   const fallGeo = fallGeometry(w, Math.abs(x) * 0.37 + w);
   const m = new THREE.Mesh(
     fallGeo,
-    new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: fallOpacity, side: THREE.DoubleSide, depthWrite: false })
   );
   m.material.map.repeat.set(1, 2);
   /* 長さ17だと島の下面に「帯」が垂れて見える一方、短くして内側へ傾けると岩錐（逆円錐）に埋まって見えなくなる。
@@ -705,7 +705,7 @@ function waterfall(x, z, w = 4, mistBoost = 1) {
      切り離された帯に見えないようにする。上面(y=TOP+4.0)の少し上を北側へ伸ばす。 */
   const lip = new THREE.Mesh(
     new THREE.PlaneGeometry(w, 2.0),
-    new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: Math.max(0.55, fallOpacity - 0.08), side: THREE.DoubleSide, depthWrite: false })
   );
   lip.material.map.repeat.set(1, 0.5);
   lip.rotation.x = -Math.PI / 2;
@@ -746,7 +746,10 @@ function waterfall(x, z, w = 4, mistBoost = 1) {
   }
   return m;
 }
-const falls = [waterfall(-30, 22.9, 4, 1.3), waterfall(36.8, 30.2, 3), waterfall(41, 19.8, 3)];
+/* レビュー#57: 3本の滝の幅を3.6へ統一し（中央と東は近接するため4では間隔が0.2まで詰まる）、
+   不透明度も個別に持たせる。西側は背景が空・雲で明るく同じ不透明度でも最も淡く見えたため
+   0.88、中央・東は 0.72 で揃える（従来は全て0.6で西だけが相対的に消えていた）。 */
+const falls = [waterfall(-30, 22.9, 3.6, 1.3, 0.88), waterfall(36.8, 30.2, 3.6, 1, 0.72), waterfall(41, 19.8, 3.6, 1, 0.72)];
 
 
 /* ================= ディテール追加 ================= */
