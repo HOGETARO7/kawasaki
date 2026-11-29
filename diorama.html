@@ -1314,15 +1314,17 @@ const haneda = new THREE.Group();
 }
 function makeLabelSprite(text, accent = "#d9822b") {
   /* レビュー#46: スポットラベルの文字が小さく薄い件。キャンバスを1.5倍解像度（480×156）にして文字を太く大きく描き直し、縮小表示でも輪郭が潰れないようにする */
+  /* レビュー#47: 拡大時コントラスト改善。文字色を濃紺 #0c2233 へ、枠線を太く濃くし、文字に同色の細い縁取り(strokeText)を重ねて字形を太らせる */
   const c = document.createElement("canvas");
   c.width = 480; c.height = 156;
   const g = c.getContext("2d");
-  g.fillStyle = "rgba(255,255,255,0.98)";
-  g.strokeStyle = "#23405e"; g.lineWidth = 9;
+  g.fillStyle = "rgba(255,255,255,1)";
+  g.strokeStyle = "#162f47"; g.lineWidth = 12;
   g.beginPath(); g.roundRect(15, 21, 450, 93, 46); g.fill(); g.stroke();
   g.fillStyle = accent; g.beginPath(); g.arc(72, 67, 20, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#1d344d"; g.font = "800 46px 'Hiragino Maru Gothic ProN', sans-serif";
+  g.fillStyle = "#0c2233"; g.strokeStyle = "#0c2233"; g.lineWidth = 2.5; g.lineJoin = "round"; g.font = "900 46px 'Hiragino Maru Gothic ProN', sans-serif";
   g.textAlign = "center"; g.textBaseline = "middle";
+  g.strokeText(text, 258, 70);
   g.fillText(text, 258, 70);
   const tex = new THREE.CanvasTexture(c);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
