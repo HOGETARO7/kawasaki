@@ -645,15 +645,17 @@ fallTexCanvas.width = 32; fallTexCanvas.height = 128;
 {
   const g = fallTexCanvas.getContext("2d");
   /* レビュー#61: 滝全体の淡さ対策として、テクスチャの地の不透明度を 0.78→0.88、白筋を 0.75→0.85 へ底上げ */
-  g.fillStyle = "rgba(140,200,245,0.88)"; g.fillRect(0, 0, 32, 128);
-  g.fillStyle = "rgba(255,255,255,0.85)";
+  /* レビュー#62: 落下部の読みにくさ対策として地を 0.95・白筋を 0.95 へさらに底上げし、
+     下端フェード帯を 84〜128px から 104〜128px へ狭めて見える落下長を伸ばす */
+  g.fillStyle = "rgba(120,190,240,0.95)"; g.fillRect(0, 0, 32, 128);
+  g.fillStyle = "rgba(255,255,255,0.95)";
   for (let i = 0; i < 10; i++) g.fillRect((i * 29) % 32, (i * 37) % 128, 3, 26);
   /* レビュー#53: 下端を徐々に透明にして、水が空中で霧散する形にする。
      一様な帯のまま切り落とすと、低角度・夜間に「宙に浮く白いリボン」に見えた。 */
-  const fade = g.createLinearGradient(0, 84, 0, 128);
+  const fade = g.createLinearGradient(0, 104, 0, 128);
   fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(1, "rgba(0,0,0,1)");
   g.globalCompositeOperation = "destination-out";
-  g.fillStyle = fade; g.fillRect(0, 84, 32, 44);
+  g.fillStyle = fade; g.fillRect(0, 104, 32, 24);
   g.globalCompositeOperation = "source-over";
 }
 const fallTex = new THREE.CanvasTexture(fallTexCanvas);
@@ -708,7 +710,17 @@ function waterfall(x, z, w = 4, mistBoost = 1, fallOpacity = 0.72, rotY = 0) {
      （2026-11-28 レビュー#13、初版はブラウザ描画確認で滝が見えないことが判明して再修正）。
      位置は輪郭の南縁: (-30)付近の縁 z≈11.6→12.4、(36)付近の縁 z≈13.9→14.2、南東の張り出しの岸 (41, 9.4)。 */
   m.position.set(0, TOP - 2.0, 0);
-  m.rotation.x = -0.1;
+  m.rotation.x = -0.06;
+  /* レビュー#62: 落下面の後ろに濃い青の裏打ちを置き、明るい空・雲の背景でも
+     落下部の輪郭が溶けないようにする（面より僅かに広く、z=-0.18 へ後退） */
+  const backing = new THREE.Mesh(
+    fallGeo,
+    new THREE.MeshBasicMaterial({ color: 0x2a6aa8, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false })
+  );
+  backing.scale.set(1.12, 1, 1);
+  backing.position.set(0, TOP - 2.0, -0.18);
+  backing.rotation.x = -0.06;
+  grp.add(backing);
   grp.add(m);
   /* レビュー#53: 上端に島の上面から流れ出る「唇（リップ）」を付け、滝が縁から
      切り離された帯に見えないようにする。上面(y=TOP+4.0)の少し上を北側へ伸ばす。 */
