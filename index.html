@@ -725,13 +725,16 @@ function waterfall(x, z, w = 4, mistBoost = 1) {
      滝の面は position.y=TOP-2・ジオメトリ上端+6 なので下端は TOP+4-avgLen。 */
   const mistY = TOP + 4 - fallGeo.userData.avgLen + 0.4;
   const mistTex = new THREE.CanvasTexture(mistCv);
-  const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: Math.min(1, 0.75 * mistBoost), depthWrite: false }));
+  /* レビュー#56: 西側の滝だけ水煙が薄い主因はフォグと切り分けた。西端は初期カメラから最も遠く、
+     白い水煙がフォグで空へ溶けていた（雲で同じ現象が起き fog:false で対処した前例あり）。
+     濃度・位置・2層化（#55）では変わらなかったこととも整合する。水煙はフォグ対象外にする。 */
+  const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: Math.min(1, 0.75 * mistBoost), depthWrite: false, fog: false }));
   mist.scale.set(w * 1.7 * mistBoost, 3.2 * mistBoost, 1);
   mist.position.set(x, mistY, z + 0.9);
   world.add(mist);
   /* レビュー#55: 西側の滝は背景が明るく水煙が淡く見えたため、ずらした2層目を追加して厚みを出す */
   if (mistBoost > 1) {
-    const mist2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: 0.55, depthWrite: false }));
+    const mist2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
     mist2.scale.set(w * 1.25, 2.4, 1);
     mist2.position.set(x + 0.7, mistY - 0.7, z + 1.05);
     world.add(mist2);
