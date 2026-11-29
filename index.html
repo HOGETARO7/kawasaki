@@ -676,6 +676,19 @@ function waterfall(x, z, w = 4) {
   lip.rotation.x = -Math.PI / 2;
   lip.position.set(x, TOP + 4.02, z - 1.0);
   world.add(lip);
+  /* レビュー#53追補: テクスチャのフェードは流れアニメーションのスクロールで位置が動くため、
+     下端の直線的な切り口が残る場所があった。スクロールに影響されない水煙スプライトを
+     下端(y=TOP-8付近)に置き、切り口を常時ぼかす。 */
+  const mistCv = document.createElement("canvas"); mistCv.width = 128; mistCv.height = 64;
+  const mg = mistCv.getContext("2d");
+  const grad = mg.createRadialGradient(64, 32, 2, 64, 32, 60);
+  grad.addColorStop(0, "rgba(235,246,255,0.85)"); grad.addColorStop(0.55, "rgba(210,232,250,0.38)"); grad.addColorStop(1, "rgba(210,232,250,0)");
+  mg.fillStyle = grad;
+  mg.save(); mg.translate(64, 32); mg.scale(1, 0.5); mg.translate(-64, -32); mg.fillRect(0, -32, 128, 128); mg.restore();
+  const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(mistCv), transparent: true, opacity: 0.75, depthWrite: false }));
+  mist.scale.set(w * 1.7, 3.2, 1);
+  mist.position.set(x, TOP - 7.6, z + 0.4);
+  world.add(mist);
   return m;
 }
 const falls = [waterfall(-30, 22.9), waterfall(36.8, 30.2, 3), waterfall(41, 19.8, 3)];
