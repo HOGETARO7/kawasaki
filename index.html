@@ -1337,11 +1337,20 @@ function cloudTexture() {
   const c = document.createElement("canvas");
   c.width = 256; c.height = 128;
   const g = c.getContext("2d");
-  /* 雲の下側に青灰色の陰を先に敷く: 白い雲は明るい空（下部 #eef4f8 系）に対して同化して淡く見えるため、陰の色で輪郭と立体感を持たせる（レビュー#41） */
-  for (const [x, y, r] of [[70, 92, 42], [120, 80, 54], [178, 92, 40], [105, 100, 48], [150, 102, 44]]) {
+  /* 雲の下側に青灰色の陰を先に敷く: 白い雲は明るい空（下部 #eef4f8 系）に対して同化して淡く見えるため、陰の色で輪郭と立体感を持たせる（レビュー#41。第1版は陰が白とほぼ同心で下端の三日月状にしか出ず公開確認で未達だったため、基底の楕円＋陰を大きく下へずらして再対処） */
+  {
+    const grad = g.createRadialGradient(128, 92, 6, 128, 92, 108);
+    grad.addColorStop(0, "rgba(120,148,182,0.65)");
+    grad.addColorStop(1, "rgba(120,148,182,0)");
+    g.fillStyle = grad;
+    g.save(); g.translate(128, 92); g.scale(1, 0.36); g.translate(-128, -92);
+    g.beginPath(); g.arc(128, 92, 108, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+  for (const [x, y, r] of [[70, 102, 46], [120, 92, 60], [178, 102, 44], [105, 110, 52], [150, 112, 48]]) {
     const grad = g.createRadialGradient(x, y, 4, x, y, r);
-    grad.addColorStop(0, "rgba(148,170,196,0.78)");
-    grad.addColorStop(1, "rgba(148,170,196,0)");
+    grad.addColorStop(0, "rgba(120,148,182,0.88)");
+    grad.addColorStop(1, "rgba(120,148,182,0)");
     g.fillStyle = grad;
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
   }
