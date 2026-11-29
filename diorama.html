@@ -712,12 +712,13 @@ function waterfall(x, z, w = 4, mistBoost = 1, fallOpacity = 0.72, rotY = 0) {
   /* レビュー#53: 上端に島の上面から流れ出る「唇（リップ）」を付け、滝が縁から
      切り離された帯に見えないようにする。上面(y=TOP+4.0)の少し上を北側へ伸ばす。 */
   const lip = new THREE.Mesh(
-    new THREE.PlaneGeometry(w, 2.0),
+    new THREE.PlaneGeometry(w, 3.2),
     new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: Math.max(0.55, fallOpacity - 0.08), side: THREE.DoubleSide, depthWrite: false })
   );
   lip.material.map.repeat.set(1, 0.5);
   lip.rotation.x = -Math.PI / 2;
-  lip.position.set(0, TOP + 4.02, -1.0);
+  /* レビュー#58追補: 西の滝を縁の外側へ出した分、唇を長くして上面との接続を保つ */
+  lip.position.set(0, TOP + 4.02, -1.3);
   grp.add(lip);
   /* レビュー#53追補: テクスチャのフェードは流れアニメーションのスクロールで位置が動くため、
      下端の直線的な切り口が残る場所があった。スクロールに影響されない水煙スプライトを
@@ -763,7 +764,10 @@ function waterfall(x, z, w = 4, mistBoost = 1, fallOpacity = 0.72, rotY = 0) {
    西縁は概ね南北に走るため南向き固定の面は斜めからしか見えず、東縁も南東向きで同様。
    OUTLINE の縁の方向から外向き法線を求め、rotY を西 -1.05／中央 -0.3／東 +1.15 とし、
    長さシード共通化に合わせて不透明度も 0.88 で統一した。 */
-const falls = [waterfall(-30, 22.9, 3.6, 1.3, 0.88, -1.05), waterfall(36.8, 30.2, 3.6, 1, 0.88, -0.3), waterfall(41, 19.8, 3.6, 1, 0.88, 1.15)];
+/* レビュー#58追補: 公開確認で東の滝が初画面で見えなくなった（rotY +1.15 は退行）ため東は 0 へ戻す。
+   西は「横長のしみ」だけが見え、縦の面は岩錐の陰に埋もれていると判断し、法線方向（西〜南西）へ
+   約2.6 外側へ出して岩錐のシルエットから離す（レビュー#13の前例と同じ対処）。 */
+const falls = [waterfall(-32.3, 24.0, 3.6, 1.3, 0.88, -1.05), waterfall(36.8, 30.2, 3.6, 1, 0.88, -0.3), waterfall(41, 19.8, 3.6, 1, 0.88, 0)];
 
 
 /* ================= ディテール追加 ================= */
