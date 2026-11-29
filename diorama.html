@@ -19,7 +19,10 @@
   .title {
     position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
     z-index: 10; text-align: center; pointer-events: none; width: max-content; max-width: 96vw;
+    transition: opacity .35s ease;
   }
+  /* 地図操作中はタイトルを薄くし、下に重なったスポットラベルを読めるようにする（レビュー#48） */
+  .title.dim { opacity: .15; }
   .title .ribbon {
     display: inline-block; background: linear-gradient(#dfa458, var(--accent));
     color: #fff; font-weight: 800; font-size: clamp(15px, 3.2vw, 22px); letter-spacing: .06em;
@@ -1479,9 +1482,22 @@ document.getElementById("cardClose").addEventListener("click", () => {
   card.classList.remove("open");
   setTimeout(() => { if (!card.classList.contains("open")) card.style.display = "none"; }, 400);
 });
+/* タイトルリボンの自動退避: 拡大・回転の操作中はリボンを薄くし、リボンの下に来たスポットラベル（例: 拡大時の鷺沼）を読めるようにする。
+   ラベル位置（実データ由来）は動かさずUI側で対処する（レビュー#32の教訓・レビュー#48）。操作終了から2.5秒後に復帰 */
+const titleEl = document.querySelector(".title");
+let titleDimTimer = null;
 document.getElementById("resetBtn").addEventListener("click", () => {
   camera.position.copy(CAM_HOME);
   controls.target.set(0, 0, 0);
+  titleEl.classList.remove("dim");
+});
+controls.addEventListener("start", () => {
+  if (titleDimTimer) { clearTimeout(titleDimTimer); titleDimTimer = null; }
+  titleEl.classList.add("dim");
+});
+controls.addEventListener("end", () => {
+  if (titleDimTimer) clearTimeout(titleDimTimer);
+  titleDimTimer = setTimeout(() => titleEl.classList.remove("dim"), 2500);
 });
 
 
