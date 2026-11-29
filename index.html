@@ -1313,16 +1313,17 @@ const haneda = new THREE.Group();
   scene.add(haneda);
 }
 function makeLabelSprite(text, accent = "#d9822b") {
+  /* レビュー#46: スポットラベルの文字が小さく薄い件。キャンバスを1.5倍解像度（480×156）にして文字を太く大きく描き直し、縮小表示でも輪郭が潰れないようにする */
   const c = document.createElement("canvas");
-  c.width = 320; c.height = 104;
+  c.width = 480; c.height = 156;
   const g = c.getContext("2d");
-  g.fillStyle = "rgba(255,255,255,0.95)";
-  g.strokeStyle = "#23405e"; g.lineWidth = 6;
-  g.beginPath(); g.roundRect(10, 14, 300, 62, 31); g.fill(); g.stroke();
-  g.fillStyle = accent; g.beginPath(); g.arc(48, 45, 13, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#23405e"; g.font = "bold 30px 'Hiragino Maru Gothic ProN', sans-serif";
+  g.fillStyle = "rgba(255,255,255,0.98)";
+  g.strokeStyle = "#23405e"; g.lineWidth = 9;
+  g.beginPath(); g.roundRect(15, 21, 450, 93, 46); g.fill(); g.stroke();
+  g.fillStyle = accent; g.beginPath(); g.arc(72, 67, 20, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#1d344d"; g.font = "800 46px 'Hiragino Maru Gothic ProN', sans-serif";
   g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText(text, 172, 47);
+  g.fillText(text, 258, 70);
   const tex = new THREE.CanvasTexture(c);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
   sp.scale.set(17, 5.5, 1);
@@ -1428,7 +1429,7 @@ function makePin(area, i) {
   tip.position.y = 5.1;
   g.add(head, inner, tip);
   const label = makeLabelSprite(area.name.replace("エリア", ""), "#" + area.color.toString(16).padStart(6, "0"));
-  label.scale.set(11.5, 3.8, 1);
+  label.scale.set(13.8, 4.5, 1); // レビュー#46: ラベルを約2割拡大して文字の読み取りを改善（近接ペアの離隔は labelLift/labelDx で確保済み）
   label.position.y = 10.9 + (area.labelLift || 0); // 近接ペア（新百合ヶ丘/登戸、鷺沼/溝の口）は片方を持ち上げて重なりを避ける（レビュー#19）
   label.position.x = area.labelDx || 0; // 登戸/鷺沼ペアは縦の段差だけでは近接が残ったため、横方向にもずらす（レビュー#20）
   g.add(label);
