@@ -654,13 +654,10 @@ fallTexCanvas.width = 32; fallTexCanvas.height = 128;
   /* レビュー#62第3版: 白筋10本×3pxは幅32pxのほぼ全面を覆い、地色を濃くしても中心が白く
      読める構造だった（公開確認で判明）。白筋を4本×2pxへ減らし、地の濃い青を主役にする */
   for (let i = 0; i < 4; i++) g.fillRect(3 + i * 8, (i * 41) % 128, 2, 30);
-  /* レビュー#53: 下端を徐々に透明にして、水が空中で霧散する形にする。
-     一様な帯のまま切り落とすと、低角度・夜間に「宙に浮く白いリボン」に見えた。 */
-  const fade = g.createLinearGradient(0, 104, 0, 128);
-  fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(1, "rgba(0,0,0,1)");
-  g.globalCompositeOperation = "destination-out";
-  g.fillStyle = fade; g.fillRect(0, 104, 32, 24);
-  g.globalCompositeOperation = "source-over";
+  /* レビュー#63: テクスチャの下端フェード（旧#53）を廃止。落下面は map.repeat が縦2回の
+     ため、フェード帯が落下中央にもタイル状に現れ、中央が透明に抜けて淡く見える構造だった
+     （#62で色を変えても中心が変わらなかった真因）。下端処理は #54 のギザギザ形状と
+     水煙スプライトが担うため、テクスチャ側のフェードは不要。 */
 }
 const fallTex = new THREE.CanvasTexture(fallTexCanvas);
 fallTex.wrapS = fallTex.wrapT = THREE.RepeatWrapping;
