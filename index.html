@@ -717,17 +717,22 @@ function waterfall(x, z, w = 4, mistBoost = 1) {
   const mistCv = document.createElement("canvas"); mistCv.width = 128; mistCv.height = 64;
   const mg = mistCv.getContext("2d");
   const grad = mg.createRadialGradient(64, 32, 2, 64, 32, 60);
-  grad.addColorStop(0, "rgba(235,246,255,0.85)"); grad.addColorStop(0.55, "rgba(210,232,250,0.38)"); grad.addColorStop(1, "rgba(210,232,250,0)");
+  /* レビュー#56追補: ローカル描画でスプライトを赤く染めて切り分けたところ、水煙は滝の見かけの下端
+     （テクスチャのフェードで白く見えなくなる位置）から離れた空中にあり、西側では背景が雲・空（白）に
+     なるため白い水煙が溶けて見えなかった（中央・東は崖が背景になる角度でのみ見えていた）。
+     芯は白のまま、縁に青みを持たせて明るい背景でも輪郭が読めるようにする。 */
+  grad.addColorStop(0, "rgba(240,248,255,0.95)"); grad.addColorStop(0.45, "rgba(185,218,248,0.7)"); grad.addColorStop(0.78, "rgba(130,175,220,0.45)"); grad.addColorStop(1, "rgba(130,175,220,0)");
   mg.fillStyle = grad;
   mg.save(); mg.translate(64, 32); mg.scale(1, 0.5); mg.translate(-64, -32); mg.fillRect(0, -32, 128, 128); mg.restore();
   /* レビュー#55追補: 水煙の位置は固定値(TOP-7.6)ではなく滝の平均長から決める。
      固定値だと西側の滝では下端とずれて岩錐の陰に隠れ、公開確認で見えなかった。
      滝の面は position.y=TOP-2・ジオメトリ上端+6 なので下端は TOP+4-avgLen。 */
-  const mistY = TOP + 4 - fallGeo.userData.avgLen + 0.4;
+  /* レビュー#56追補: +0.4 では水煙が滝の見かけの下端から離れて空中に浮いたため、フェード帯に重なる +1.6 へ上げる */
+  const mistY = TOP + 4 - fallGeo.userData.avgLen + 1.6;
   const mistTex = new THREE.CanvasTexture(mistCv);
-  /* レビュー#56: 西側の滝だけ水煙が薄い主因はフォグと切り分けた。西端は初期カメラから最も遠く、
-     白い水煙がフォグで空へ溶けていた（雲で同じ現象が起き fog:false で対処した前例あり）。
-     濃度・位置・2層化（#55）では変わらなかったこととも整合する。水煙はフォグ対象外にする。 */
+  /* レビュー#56: 当初フォグを疑い fog:false にしたが公開確認では改善せず。真因は上記の
+     「下端から離れた空中＋明るい背景で白が溶ける」だった（#56追補）。fog:false は遠方での
+     減衰を止める補助として残す。 */
   const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: Math.min(1, 0.75 * mistBoost), depthWrite: false, fog: false }));
   mist.scale.set(w * 1.7 * mistBoost, 3.2 * mistBoost, 1);
   mist.position.set(x, mistY, z + 0.9);
