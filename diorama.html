@@ -313,14 +313,15 @@ function jitterRock(geo, amt, seed, baseHex, darkHex) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
     const r = Math.hypot(x, z);
     const ang = Math.atan2(z, x);
-    const n = Math.sin(ang * 7 + seed + y * 0.35) * 0.55 + Math.sin(ang * 13 - seed + y * 0.6) * 0.3 + Math.sin(ang * 3 + seed * 2 - y * 0.2) * 0.35;
+    const n = Math.sin(ang * 7 + seed + y * 0.35) * 0.55 + Math.sin(ang * 13 - seed + y * 0.6) * 0.3 + Math.sin(ang * 3 + seed * 2 - y * 0.2) * 0.35 + Math.sin(ang * 2 - seed * 1.7 + y * 0.15) * 0.45;
     if (r >= 0.01) {
       const s = 1 + n * amt;
       pos.setX(i, x * s);
       pos.setZ(i, z * s);
-      pos.setY(i, y + Math.sin(ang * 11 + seed * 3) * 0.8);
+      /* 高さ方向にも大きく崩す: 等高線が平らな輪のままだと、横から見たときに直線的な板の側面に見える（レビュー#51） */
+      pos.setY(i, y + Math.sin(ang * 11 + seed * 3) * 1.1 + Math.sin(ang * 5 - seed * 2.1) * 1.0 + Math.sin(ang * 17 + seed * 5 + y * 0.9) * 0.45);
     }
-    const shade = 0.18 + 0.5 * Math.sin(ang * 9 - y * 0.8 + seed * 1.3) * Math.sin(ang * 5 + y * 0.5 - seed);
+    const shade = 0.10 + 0.62 * (0.5 + 0.5 * Math.sin(ang * 9 - y * 0.8 + seed * 1.3)) * (0.5 + 0.5 * Math.sin(ang * 5 + y * 0.5 - seed)) + 0.18 * Math.sin(ang * 23 + y * 1.7 + seed * 4);
     tmp.copy(base).lerp(dark, Math.min(1, Math.max(0, shade + (y < -8 ? 0.10 : 0))));
     colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
   }
@@ -334,21 +335,33 @@ function jitterRock(geo, amt, seed, baseHex, darkHex) {
    （0x9c8878/0x6e5f55）から苔むした灰緑の岩色（0x7d8471/0x4f5548）へ変えて、茶色の露出面積を大幅に減らした。
    浮島の世界観（下に少しだけ岩の底がある）は維持する。 */
 const rockMatV = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, emissive: 0x1a2016, emissiveIntensity: 1 });
-const underside = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(17, 10, 28, 6), 0.22, 1.7, 0x7d8471, 0x4f5548), rockMatV);
+/* レビュー#51（2026-11-29 本人フィードバック「平らな板に見えて不自然」）:
+   #50で浅くした岩錐（高さ10を横3.1倍に引き伸ばし）は側面が直線的な板に見えた。
+   深さを適度に戻し（主15／副12・10、上端 y=1 は維持）、分割と頂点ノイズ（径方向・高さ方向とも）を強め、
+   下面に長さの違う岩の突起を垂らしてシルエットを崩す。色は #50 の灰緑のまま（茶色は戻さない）。 */
+const underside = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(17, 15, 36, 9), 0.34, 1.7, 0x7d8471, 0x4f5548), rockMatV);
 underside.rotation.x = Math.PI;
 underside.scale.set(3.1, 1, 1.9);
-underside.position.y = TOP - 4;
+underside.position.y = TOP - 6.5;
 world.add(underside);
-const underside2 = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(10, 7, 22, 5), 0.26, 4.1, 0x767d6b, 0x4a4f44), rockMatV);
+const underside2 = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(10, 12, 28, 7), 0.40, 4.1, 0x767d6b, 0x4a4f44), rockMatV);
 underside2.rotation.x = Math.PI;
 underside2.scale.set(2.2, 1, 1.6);
-underside2.position.set(-16, TOP - 2.5, 5.15);
+underside2.position.set(-16, TOP - 5, 5.15);
 world.add(underside2);
-const underside3 = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(8, 6, 20, 4), 0.28, 7.3, 0x767d6b, 0x4a4f44), rockMatV);
+const underside3 = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(8, 10, 24, 6), 0.42, 7.3, 0x767d6b, 0x4a4f44), rockMatV);
 underside3.rotation.x = Math.PI;
 underside3.scale.set(1.9, 1, 1.5);
-underside3.position.set(30, TOP - 2, -6);
+underside3.position.set(30, TOP - 4, -6);
 world.add(underside3);
+/* 下面の岩の突起（鍾乳石状）: 上部は主岩錐の体積内に埋め込み、先端だけを下へ出す。位置は主岩錐の
+   その高さでの断面内に収まることを座標で確認済み（y=-8.5での断面は x半径約19・z半径約12）。 */
+for (const [sx, sy, sz, sh, sr, ss] of [[-8, -11, 3, 5, 2.0, 11.3], [5, -11.5, -3, 6, 1.6, 12.7], [12, -10, 4, 4, 1.4, 13.9], [-16, -9, -4, 4.5, 1.8, 15.1], [0, -12, 0, 5, 2.4, 16.3]]) {
+  const spike = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(sr, sh, 14, 3), 0.38, ss, 0x767d6b, 0x4a4f44), rockMatV);
+  spike.rotation.x = Math.PI;
+  spike.position.set(sx, sy, sz);
+  world.add(spike);
+}
 
 /* ゾーンの色分け（薄い板を上面に敷く） */
 function zone(x, z, w, d, mat) {
@@ -1251,10 +1264,11 @@ const haneda = new THREE.Group();
   haneda.add(top);
   /* 羽田小島の下面（レビュー#39で特定）: 以前は滑らかな7角錐＋MAT.rock で、主島の岩錐と別マテリアルの
      大きな単色三角形に見え、影側ではほぼ黒に潰れていた。主島と同じ jitterRock＋頂点色マテリアルへ作り替える。 */
-  /* レビュー#50: 羽田小島の下面も主島と同じく浅く（高さ13→5.5）・灰緑の岩色へ（茶色い三角形の露出を減らす） */
-  const under = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(13.5, 5.5, 20, 4), 0.24, 9.2, 0x7d8471, 0x4f5548), rockMatV);
+  /* レビュー#50: 羽田小島の下面も主島と同じく灰緑の岩色へ（茶色い三角形の露出を減らす）。
+     レビュー#51: 主島と同じく板状に見えないよう深さ 5.5→9・ノイズ強化（上端 y=0.95 は維持） */
+  const under = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(13.5, 9, 24, 6), 0.34, 9.2, 0x7d8471, 0x4f5548), rockMatV);
   under.rotation.x = Math.PI;
-  under.position.y = -1.8;
+  under.position.y = -3.55;
   haneda.add(under);
   /* 空港の作り替え（2026-11-28 本人指示・レビュー#15）: 白箱1個＋滑走路の板だったものを、
      滑走路標識・誘導路・駐機場（エプロン）・ターミナル・管制塔・駐機中の飛行機・ボーディングブリッジで
@@ -1390,7 +1404,7 @@ for (let i = 0; i < 12; i++) {
   const s = 30 + (i % 5) * 9;
   sp.scale.set(s, s / 2, 1);
   /* 雲は岩錐の先端より下に置く: 雲が岩錐の手前を横切ると、白い拡散状に岩肌の模様を覆って薄れて見える（レビュー#40）。
-     レビュー#50で岩錐を浅くしたため先端は scene座標で y≈-15 になった。雲はその下 y=-26〜-36 に追随させる
+     レビュー#51で岩錐の深さを戻したため先端は scene座標で y≈-23 になった。雲はその下 y=-26〜-36 に置く
      （旧 -56〜-66 のままだと島から遠く離れて浮いて見える）。上面を隠さない（レビュー#30）配置も維持 */
   sp.position.set(-160 + (i * 47) % 320, -26 - (i % 3) * 5, -70 + (i * 31) % 130);
   sp.userData.speed = 0.9 + (i % 3) * 0.5;
