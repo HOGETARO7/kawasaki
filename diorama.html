@@ -225,6 +225,9 @@ scene.add(bounce);
 
 const MAT = {
   grass:  new THREE.MeshStandardMaterial({ color: 0x6f9e57, roughness: 1 }),
+  /* 島の側面（押し出しの垂直な縁）専用。上面の草色のままでは緑の板が立っているように見えるため、
+     下面の岩錐（レビュー#50/#51の灰緑）と同系の土・岩色にして「地層の縁」として読ませる（レビュー#52）。 */
+  cliff:  new THREE.MeshStandardMaterial({ color: 0x77755f, roughness: 1, flatShading: true }),
   forest: new THREE.MeshStandardMaterial({ color: 0x4c7a4f, roughness: 1 }),
   suburb: new THREE.MeshStandardMaterial({ color: 0xa8bd8d, roughness: 1 }),
   city:   new THREE.MeshStandardMaterial({ color: 0xd9d2c2, roughness: 1 }),
@@ -295,9 +298,12 @@ function islandShape(len, wid) {
   s.quadraticCurveTo(0, -hw - 4, -hl + 8, -hw);
   return s;
 }
-const islandGeo = new THREE.ExtrudeGeometry(kawasakiShape(), { depth: 4, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 1.6, bevelSegments: 2 });
+/* ベベル分割を 2→4 に増やして縁の丸みを滑らかにし（厚み・サイズは不変なので上面の高さ 4.0 は変わらない）、
+   マテリアルは [上面=草, 側面=cliff] の2分割にする。ExtrudeGeometry はグループ0=蓋（上面・底面）、
+   グループ1=側壁に分かれるため、垂直な縁だけ土・岩色にできる（レビュー#52）。 */
+const islandGeo = new THREE.ExtrudeGeometry(kawasakiShape(), { depth: 4, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 1.6, bevelSegments: 4 });
 islandGeo.rotateX(-Math.PI / 2);
-const island = new THREE.Mesh(islandGeo, MAT.grass);
+const island = new THREE.Mesh(islandGeo, [MAT.grass, MAT.cliff]);
 island.position.y = TOP - 0.6; // 押し出し深さ4＋ベベル0.6で上面が4.6-0.6=4.0になるよう調整（旧-0.3では上面4.3となり、地表に置いた道路・ゾーン・多摩川が0.3埋まって見えなかった。2026-11-28 レビュー#16でレイキャスト実測して修正）
 island.receiveShadow = true;
 world.add(island);
@@ -356,8 +362,10 @@ underside3.position.set(30, TOP - 4, -6);
 world.add(underside3);
 /* 下面の岩の突起（鍾乳石状）: 上部は主岩錐の体積内に埋め込み、先端だけを下へ出す。位置は主岩錐の
    その高さでの断面内に収まることを座標で確認済み（y=-8.5での断面は x半径約19・z半径約12）。 */
-for (const [sx, sy, sz, sh, sr, ss] of [[-8, -11, 3, 5, 2.0, 11.3], [5, -11.5, -3, 6, 1.6, 12.7], [12, -10, 4, 4, 1.4, 13.9], [-16, -9, -4, 4.5, 1.8, 15.1], [0, -12, 0, 5, 2.4, 16.3]]) {
-  const spike = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(sr, sh, 14, 3), 0.38, ss, 0x767d6b, 0x4a4f44), rockMatV);
+/* レビュー#52: 高さ分割が3段では面が縦に伸びて刃・板状に見えたため、半径を約1.3倍に太らせ
+   高さ分割を6段に増やし、鍾乳石というより岩の塊として読める形にした。 */
+for (const [sx, sy, sz, sh, sr, ss] of [[-8, -11, 3, 5, 2.6, 11.3], [5, -11.5, -3, 6, 2.1, 12.7], [12, -10, 4, 4, 1.8, 13.9], [-16, -9, -4, 4.5, 2.3, 15.1], [0, -12, 0, 5, 3.1, 16.3]]) {
+  const spike = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(sr, sh, 18, 6), 0.38, ss, 0x767d6b, 0x4a4f44), rockMatV);
   spike.rotation.x = Math.PI;
   spike.position.set(sx, sy, sz);
   world.add(spike);
@@ -1257,9 +1265,9 @@ const bushMat = new THREE.MeshStandardMaterial({ color: 0x58a84e, roughness: 1 }
 /* ================= 羽田の小島 ================= */
 const haneda = new THREE.Group();
 {
-  const topGeo = new THREE.ExtrudeGeometry(islandShape(31, 23), { depth: 2, bevelEnabled: true, bevelThickness: 0.8, bevelSize: 1, bevelSegments: 1 });
+  const topGeo = new THREE.ExtrudeGeometry(islandShape(31, 23), { depth: 2, bevelEnabled: true, bevelThickness: 0.8, bevelSize: 1, bevelSegments: 3 });
   topGeo.rotateX(-Math.PI / 2);
-  const top = new THREE.Mesh(topGeo, MAT.grass);
+  const top = new THREE.Mesh(topGeo, [MAT.grass, MAT.cliff]);
   top.position.y = 2;
   haneda.add(top);
   /* 羽田小島の下面（レビュー#39で特定）: 以前は滑らかな7角錐＋MAT.rock で、主島の岩錐と別マテリアルの
