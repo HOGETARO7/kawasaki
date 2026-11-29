@@ -1337,6 +1337,14 @@ function cloudTexture() {
   const c = document.createElement("canvas");
   c.width = 256; c.height = 128;
   const g = c.getContext("2d");
+  /* 雲の下側に青灰色の陰を先に敷く: 白い雲は明るい空（下部 #eef4f8 系）に対して同化して淡く見えるため、陰の色で輪郭と立体感を持たせる（レビュー#41） */
+  for (const [x, y, r] of [[70, 92, 42], [120, 80, 54], [178, 92, 40], [105, 100, 48], [150, 102, 44]]) {
+    const grad = g.createRadialGradient(x, y, 4, x, y, r);
+    grad.addColorStop(0, "rgba(148,170,196,0.78)");
+    grad.addColorStop(1, "rgba(148,170,196,0)");
+    g.fillStyle = grad;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
   for (const [x, y, r] of [[70, 80, 42], [120, 66, 54], [178, 80, 40], [105, 88, 48], [150, 90, 44]]) {
     const grad = g.createRadialGradient(x, y, 4, x, y, r);
     grad.addColorStop(0, "rgba(255,255,255,0.95)");
@@ -1349,7 +1357,7 @@ function cloudTexture() {
 const cloudTex = cloudTexture();
 const clouds = [];
 for (let i = 0; i < 12; i++) {
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.85, depthWrite: false }));
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.92, depthWrite: false }));
   const s = 22 + (i % 5) * 7;
   sp.scale.set(s, s / 2, 1);
   /* 雲は岩錐の先端（scene座標で y≈-48）より下に置く: 雲が岩錐の中央部（y=-28〜-10）の手前を横切ると、白い拡散状に岩肌の模様を覆って薄れて見える（レビュー#40）。上面を隠さない（レビュー#30）に加え、下面も覆わない高さにする */
