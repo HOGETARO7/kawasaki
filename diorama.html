@@ -686,7 +686,7 @@ function fallGeometry(w, seed) {
   geo.computeVertexNormals();
   return geo;
 }
-function waterfall(x, z, w = 4) {
+function waterfall(x, z, w = 4, mistBoost = 1) {
   const m = new THREE.Mesh(
     fallGeometry(w, Math.abs(x) * 0.37 + w),
     new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false })
@@ -718,13 +718,21 @@ function waterfall(x, z, w = 4) {
   grad.addColorStop(0, "rgba(235,246,255,0.85)"); grad.addColorStop(0.55, "rgba(210,232,250,0.38)"); grad.addColorStop(1, "rgba(210,232,250,0)");
   mg.fillStyle = grad;
   mg.save(); mg.translate(64, 32); mg.scale(1, 0.5); mg.translate(-64, -32); mg.fillRect(0, -32, 128, 128); mg.restore();
-  const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(mistCv), transparent: true, opacity: 0.75, depthWrite: false }));
-  mist.scale.set(w * 1.7, 3.2, 1);
+  const mistTex = new THREE.CanvasTexture(mistCv);
+  const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: Math.min(1, 0.75 * mistBoost), depthWrite: false }));
+  mist.scale.set(w * 1.7 * mistBoost, 3.2 * mistBoost, 1);
   mist.position.set(x, TOP - 7.6, z + 0.4);
   world.add(mist);
+  /* レビュー#55: 西側の滝は背景が明るく水煙が淡く見えたため、ずらした2層目を追加して厚みを出す */
+  if (mistBoost > 1) {
+    const mist2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: 0.55, depthWrite: false }));
+    mist2.scale.set(w * 1.25, 2.4, 1);
+    mist2.position.set(x + 0.7, TOP - 8.3, z + 0.55);
+    world.add(mist2);
+  }
   return m;
 }
-const falls = [waterfall(-30, 22.9), waterfall(36.8, 30.2, 3), waterfall(41, 19.8, 3)];
+const falls = [waterfall(-30, 22.9, 4, 1.3), waterfall(36.8, 30.2, 3), waterfall(41, 19.8, 3)];
 
 
 /* ================= ディテール追加 ================= */
