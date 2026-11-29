@@ -1337,27 +1337,22 @@ function cloudTexture() {
   const c = document.createElement("canvas");
   c.width = 256; c.height = 128;
   const g = c.getContext("2d");
-  /* 雲の下側に青灰色の陰を先に敷く: 白い雲は明るい空（下部 #eef4f8 系）に対して同化して淡く見えるため、陰の色で輪郭と立体感を持たせる（レビュー#41。第1版は陰が白とほぼ同心で下端の三日月状にしか出ず公開確認で未達だったため、基底の楕円＋陰を大きく下へずらして再対処） */
-  {
-    const grad = g.createRadialGradient(128, 92, 6, 128, 92, 108);
-    grad.addColorStop(0, "rgba(120,148,182,0.65)");
-    grad.addColorStop(1, "rgba(120,148,182,0)");
-    g.fillStyle = grad;
-    g.save(); g.translate(128, 92); g.scale(1, 0.36); g.translate(-128, -92);
-    g.beginPath(); g.arc(128, 92, 108, 0, Math.PI * 2); g.fill();
-    g.restore();
-  }
-  for (const [x, y, r] of [[70, 102, 46], [120, 92, 60], [178, 102, 44], [105, 110, 52], [150, 112, 48]]) {
+  /* レビュー#42: 表現方法そのものを変更。従来は放射グラデーションのフェードで縁まで薄くなり、明るい空に溶けていた。陰レイヤーは不透明度を縁近くまで保つベタ寄りの楕円群にし、白い本体も内側を不透明に保つことでシルエットを持たせる */
+  for (const [x, y, r] of [[70, 104, 48], [120, 94, 62], [178, 104, 46], [105, 112, 54], [150, 114, 50]]) {
     const grad = g.createRadialGradient(x, y, 4, x, y, r);
-    grad.addColorStop(0, "rgba(120,148,182,0.88)");
-    grad.addColorStop(1, "rgba(120,148,182,0)");
+    grad.addColorStop(0, "rgba(96,124,158,0.98)");
+    grad.addColorStop(0.72, "rgba(96,124,158,0.92)");
+    grad.addColorStop(1, "rgba(96,124,158,0)");
     g.fillStyle = grad;
+    g.save(); g.translate(x, y); g.scale(1, 0.62); g.translate(-x, -y);
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    g.restore();
   }
   for (const [x, y, r] of [[70, 80, 42], [120, 66, 54], [178, 80, 40], [105, 88, 48], [150, 90, 44]]) {
     const grad = g.createRadialGradient(x, y, 4, x, y, r);
-    grad.addColorStop(0, "rgba(255,255,255,0.95)");
-    grad.addColorStop(1, "rgba(255,255,255,0)");
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(0.68, "rgba(248,251,253,0.96)");
+    grad.addColorStop(1, "rgba(248,251,253,0)");
     g.fillStyle = grad;
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
   }
@@ -1367,8 +1362,8 @@ const cloudTex = cloudTexture();
 const clouds = [];
 for (let i = 0; i < 12; i++) {
   /* fog:false: 雲はカメラから遠く、シーンフォグがテクスチャの陰を背景色へ溶かして淡く見せるため、雲だけフォグの対象外にする（レビュー#41追補2） */
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.92, depthWrite: false, fog: false }));
-  const s = 22 + (i % 5) * 7;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 1.0, depthWrite: false, fog: false, color: 0xf2f5f9 }));
+  const s = 30 + (i % 5) * 9;
   sp.scale.set(s, s / 2, 1);
   /* 雲は岩錐の先端（scene座標で y≈-48）より下に置く: 雲が岩錐の中央部（y=-28〜-10）の手前を横切ると、白い拡散状に岩肌の模様を覆って薄れて見える（レビュー#40）。上面を隠さない（レビュー#30）に加え、下面も覆わない高さにする */
   sp.position.set(-160 + (i * 47) % 320, -56 - (i % 3) * 5, -70 + (i * 31) % 130);
