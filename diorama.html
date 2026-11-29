@@ -432,6 +432,10 @@ function riverRibbon(zFrom, zTo, mat, y) {
 /* fog:false: 遠景では霧で空色に溶けて川が見えなかった（2026-11-28 描画確認で発覚）ため、水面だけ霧を切って濃い青を保つ */
 const riverMat = new THREE.MeshStandardMaterial({ map: riverTex, roughness: 0.18, metalness: 0.08, side: THREE.DoubleSide, fog: false, emissive: 0x000000, emissiveIntensity: 0 });
 riverRibbon(-2.75, 2.75, riverMat, TOP + 4.12);
+/* レビュー#54: 夜は川面の上に加算ブレンドの薄い光の帯を重ね、建物やラベルの影でも
+   川筋が途切れて見えないようにする（昼は opacity 0 で不可視、setNight で連動）。 */
+const riverGlowMat = new THREE.MeshBasicMaterial({ color: 0x4db2ff, transparent: true, opacity: 0, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending, depthWrite: false });
+riverRibbon(-2.4, 2.4, riverGlowMat, TOP + 4.17);
 /* 両岸の土手（砂色の細帯）: 水面の内側に沿わせて「川岸」を読ませる */
 const bankMat = new THREE.MeshStandardMaterial({ color: 0xc9b586, roughness: 1, side: THREE.DoubleSide });
 riverRibbon(-2.75, -2.1, bankMat, TOP + 4.14);
@@ -653,9 +657,38 @@ fallTexCanvas.width = 32; fallTexCanvas.height = 128;
 }
 const fallTex = new THREE.CanvasTexture(fallTexCanvas);
 fallTex.wrapS = fallTex.wrapT = THREE.RepeatWrapping;
+/* レビュー#54: 滝の下端をテクスチャではなく形状でギザギザにする。
+   テクスチャのフェードは流れアニメーションのスクロールで移動してしまうため、
+   列ごとに長さの違う面を作り、下端の形そのものを不規則にする（スクロール不変）。 */
+function fallGeometry(w, seed) {
+  const cols = 7, rows = 12, pos = [], uv = [], idx = [];
+  const lens = [];
+  for (let c = 0; c <= cols; c++) {
+    const s = Math.sin(seed * 12.9898 + c * 78.233) * 43758.5453;
+    const frac = s - Math.floor(s);
+    lens.push(10.1 + frac * 1.9 + Math.sin(c * 1.7 + seed) * 0.45);
+  }
+  for (let c = 0; c <= cols; c++) {
+    for (let r = 0; r <= rows; r++) {
+      const t = r / rows;
+      pos.push(-w / 2 + (w * c) / cols, 6 - lens[c] * t, 0);
+      uv.push(c / cols, 1 - t);
+    }
+  }
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+    const a = c * (rows + 1) + r, b = a + rows + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
 function waterfall(x, z, w = 4) {
   const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(w, 12),
+    fallGeometry(w, Math.abs(x) * 0.37 + w),
     new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false })
   );
   m.material.map.repeat.set(1, 2);
@@ -1790,7 +1823,8 @@ function setNight(on) {
   stars.visible = on;
   if (typeof facadeMat !== "undefined") facadeMat.emissiveIntensity = on ? 0.85 : 0;
   /* 夜景: 多摩川が黒く沈んで地面と同化していた（2026-11-29 00:17回）ため、水面に弱い青い自発光を持たせる */
-  if (typeof riverMat !== "undefined") { riverMat.emissive.set(on ? 0x1d5f9e : 0x000000); riverMat.emissiveIntensity = on ? 0.6 : 0; }
+  if (typeof riverMat !== "undefined") { riverMat.emissive.set(on ? 0x2a7fd4 : 0x000000); riverMat.emissiveIntensity = on ? 0.95 : 0; }
+  if (typeof riverGlowMat !== "undefined") { riverGlowMat.opacity = on ? 0.28 : 0; }
   if (typeof seaMat !== "undefined") { seaMat.emissive.set(on ? 0x143d5c : 0x000000); seaMat.emissiveIntensity = on ? 0.35 : 0; }
   if (typeof stadiumLampMat !== "undefined" && stadiumLampMat) stadiumLampMat.emissiveIntensity = on ? 2.4 : 0.4;
   if (typeof stadiumGlows !== "undefined") for (const g of stadiumGlows) g.visible = on;
