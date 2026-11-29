@@ -687,8 +687,16 @@ function fallGeometry(w, seed) {
   geo.userData.avgLen = lens.reduce((a, b) => a + b, 0) / lens.length;
   return geo;
 }
-function waterfall(x, z, w = 4, mistBoost = 1, fallOpacity = 0.72) {
-  const fallGeo = fallGeometry(w, Math.abs(x) * 0.37 + w);
+function waterfall(x, z, w = 4, mistBoost = 1, fallOpacity = 0.72, rotY = 0) {
+  /* レビュー#58: 長さのシードを3本共通にして下端の長さ・ギザギザ形状を均一化する。
+     従来は x 由来のシードで長さが最大約2.35違い、西の滝が短く見える一因だった。 */
+  const fallGeo = fallGeometry(w, 7.3);
+  /* レビュー#58: 滝・唇・水煙をグループ化し、島の縁の向きに合わせてグループごと Y 回転させる。
+     従来は全て南向き固定で、西縁（北西〜南西向きの縁）では面を斜めから見ることになり
+     細く・短く・薄く見えていた（公開確認で再三未達だった真因）。 */
+  const grp = new THREE.Group();
+  grp.position.set(x, 0, z);
+  grp.rotation.y = rotY;
   const m = new THREE.Mesh(
     fallGeo,
     new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: fallOpacity, side: THREE.DoubleSide, depthWrite: false })
@@ -698,9 +706,9 @@ function waterfall(x, z, w = 4, mistBoost = 1, fallOpacity = 0.72) {
      そのため配置を島の南縁の外側に出し、上端を縁(約3.9)に合わせ、外向きに少し傾けて岩錐の表面から離す
      （2026-11-28 レビュー#13、初版はブラウザ描画確認で滝が見えないことが判明して再修正）。
      位置は輪郭の南縁: (-30)付近の縁 z≈11.6→12.4、(36)付近の縁 z≈13.9→14.2、南東の張り出しの岸 (41, 9.4)。 */
-  m.position.set(x, TOP - 2.0, z);
+  m.position.set(0, TOP - 2.0, 0);
   m.rotation.x = -0.1;
-  world.add(m);
+  grp.add(m);
   /* レビュー#53: 上端に島の上面から流れ出る「唇（リップ）」を付け、滝が縁から
      切り離された帯に見えないようにする。上面(y=TOP+4.0)の少し上を北側へ伸ばす。 */
   const lip = new THREE.Mesh(
@@ -709,8 +717,8 @@ function waterfall(x, z, w = 4, mistBoost = 1, fallOpacity = 0.72) {
   );
   lip.material.map.repeat.set(1, 0.5);
   lip.rotation.x = -Math.PI / 2;
-  lip.position.set(x, TOP + 4.02, z - 1.0);
-  world.add(lip);
+  lip.position.set(0, TOP + 4.02, -1.0);
+  grp.add(lip);
   /* レビュー#53追補: テクスチャのフェードは流れアニメーションのスクロールで位置が動くため、
      下端の直線的な切り口が残る場所があった。スクロールに影響されない水煙スプライトを
      下端(y=TOP-8付近)に置き、切り口を常時ぼかす。 */
@@ -735,21 +743,27 @@ function waterfall(x, z, w = 4, mistBoost = 1, fallOpacity = 0.72) {
      減衰を止める補助として残す。 */
   const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: Math.min(1, 0.75 * mistBoost), depthWrite: false, fog: false }));
   mist.scale.set(w * 1.7 * mistBoost, 3.2 * mistBoost, 1);
-  mist.position.set(x, mistY, z + 0.9);
-  world.add(mist);
+  mist.position.set(0, mistY, 0.9);
+  grp.add(mist);
   /* レビュー#55: 西側の滝は背景が明るく水煙が淡く見えたため、ずらした2層目を追加して厚みを出す */
   if (mistBoost > 1) {
     const mist2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
     mist2.scale.set(w * 1.25, 2.4, 1);
-    mist2.position.set(x + 0.7, mistY - 0.7, z + 1.05);
-    world.add(mist2);
+    mist2.position.set(0.7, mistY - 0.7, 1.05);
+    grp.add(mist2);
   }
+  world.add(grp);
   return m;
 }
 /* レビュー#57: 3本の滝の幅を3.6へ統一し（中央と東は近接するため4では間隔が0.2まで詰まる）、
    不透明度も個別に持たせる。西側は背景が空・雲で明るく同じ不透明度でも最も淡く見えたため
    0.88、中央・東は 0.72 で揃える（従来は全て0.6で西だけが相対的に消えていた）。 */
-const falls = [waterfall(-30, 22.9, 3.6, 1.3, 0.88), waterfall(36.8, 30.2, 3.6, 1, 0.72), waterfall(41, 19.8, 3.6, 1, 0.72)];
+/* レビュー#58: #57をキャッシュ回避URLで再確認しても西は細く・薄く・短いままだった。
+   真因は幅・不透明度ではなく「面の向き」と「長さのばらつき」と切り分けた:
+   西縁は概ね南北に走るため南向き固定の面は斜めからしか見えず、東縁も南東向きで同様。
+   OUTLINE の縁の方向から外向き法線を求め、rotY を西 -1.05／中央 -0.3／東 +1.15 とし、
+   長さシード共通化に合わせて不透明度も 0.88 で統一した。 */
+const falls = [waterfall(-30, 22.9, 3.6, 1.3, 0.88, -1.05), waterfall(36.8, 30.2, 3.6, 1, 0.88, -0.3), waterfall(41, 19.8, 3.6, 1, 0.88, 1.15)];
 
 
 /* ================= ディテール追加 ================= */
