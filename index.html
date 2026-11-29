@@ -684,11 +684,13 @@ function fallGeometry(w, seed) {
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
   geo.computeVertexNormals();
+  geo.userData.avgLen = lens.reduce((a, b) => a + b, 0) / lens.length;
   return geo;
 }
 function waterfall(x, z, w = 4, mistBoost = 1) {
+  const fallGeo = fallGeometry(w, Math.abs(x) * 0.37 + w);
   const m = new THREE.Mesh(
-    fallGeometry(w, Math.abs(x) * 0.37 + w),
+    fallGeo,
     new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false })
   );
   m.material.map.repeat.set(1, 2);
@@ -718,16 +720,20 @@ function waterfall(x, z, w = 4, mistBoost = 1) {
   grad.addColorStop(0, "rgba(235,246,255,0.85)"); grad.addColorStop(0.55, "rgba(210,232,250,0.38)"); grad.addColorStop(1, "rgba(210,232,250,0)");
   mg.fillStyle = grad;
   mg.save(); mg.translate(64, 32); mg.scale(1, 0.5); mg.translate(-64, -32); mg.fillRect(0, -32, 128, 128); mg.restore();
+  /* レビュー#55追補: 水煙の位置は固定値(TOP-7.6)ではなく滝の平均長から決める。
+     固定値だと西側の滝では下端とずれて岩錐の陰に隠れ、公開確認で見えなかった。
+     滝の面は position.y=TOP-2・ジオメトリ上端+6 なので下端は TOP+4-avgLen。 */
+  const mistY = TOP + 4 - fallGeo.userData.avgLen + 0.4;
   const mistTex = new THREE.CanvasTexture(mistCv);
   const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: Math.min(1, 0.75 * mistBoost), depthWrite: false }));
   mist.scale.set(w * 1.7 * mistBoost, 3.2 * mistBoost, 1);
-  mist.position.set(x, TOP - 7.6, z + 0.4);
+  mist.position.set(x, mistY, z + 0.9);
   world.add(mist);
   /* レビュー#55: 西側の滝は背景が明るく水煙が淡く見えたため、ずらした2層目を追加して厚みを出す */
   if (mistBoost > 1) {
     const mist2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: 0.55, depthWrite: false }));
     mist2.scale.set(w * 1.25, 2.4, 1);
-    mist2.position.set(x + 0.7, TOP - 8.3, z + 0.55);
+    mist2.position.set(x + 0.7, mistY - 0.7, z + 1.05);
     world.add(mist2);
   }
   return m;
