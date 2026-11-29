@@ -213,6 +213,12 @@ sun.shadow.camera.left = -115; sun.shadow.camera.right = 115;
 sun.shadow.camera.top = 115; sun.shadow.camera.bottom = -115;
 sun.shadow.mapSize.set(1024, 1024);
 scene.add(sun);
+/* 岩錐の影側がほぼ黒に潰れる対策（レビュー#39）: 頂点色の底上げは光の当たる側にしか効かないため、
+   下方・背面からの弱い反射光（地面からの照り返し相当）を足して、下面と影側の面にも光を回す。
+   夜は setNight で弱める。 */
+const bounce = new THREE.DirectionalLight(0xd8c2a8, 0.55);
+bounce.position.set(-40, -70, -25);
+scene.add(bounce);
 
 const MAT = {
   grass:  new THREE.MeshStandardMaterial({ color: 0x6f9e57, roughness: 1 }),
@@ -319,7 +325,7 @@ function jitterRock(geo, amt, seed, baseHex, darkHex) {
   geo.computeVertexNormals();
   return geo;
 }
-const rockMatV = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true });
+const rockMatV = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, emissive: 0x241c15, emissiveIntensity: 1 });
 const underside = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(17, 30, 28, 14), 0.22, 1.7, 0x9c8878, 0x6e5f55), rockMatV);
 underside.rotation.x = Math.PI;
 underside.scale.set(3.1, 1, 1.9);
@@ -1235,7 +1241,9 @@ const haneda = new THREE.Group();
   const top = new THREE.Mesh(topGeo, MAT.grass);
   top.position.y = 2;
   haneda.add(top);
-  const under = new THREE.Mesh(new THREE.ConeGeometry(13.5, 13, 7), MAT.rock);
+  /* 羽田小島の下面（レビュー#39で特定）: 以前は滑らかな7角錐＋MAT.rock で、主島の岩錐と別マテリアルの
+     大きな単色三角形に見え、影側ではほぼ黒に潰れていた。主島と同じ jitterRock＋頂点色マテリアルへ作り替える。 */
+  const under = new THREE.Mesh(jitterRock(new THREE.ConeGeometry(13.5, 13, 20, 8), 0.24, 9.2, 0x9c8878, 0x6e5f55), rockMatV);
   under.rotation.x = Math.PI;
   under.position.y = -6.5;
   haneda.add(under);
@@ -1671,6 +1679,7 @@ function setNight(on) {
   sun.intensity = on ? 0.12 : 1.6;
   sun.color.set(on ? 0xa8c4ff : 0xfff2d8);
   hemi.intensity = on ? 0.22 : 0.95;
+  bounce.intensity = on ? 0.08 : 0.55;
   scene.background = on ? bgNightTex : bgDayTex;
   scene.fog.color.set(on ? 0x0a1a2e : 0xd6ecf7);
   cityLights.visible = on;
