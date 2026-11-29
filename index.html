@@ -1344,7 +1344,8 @@ function cloudTexture() {
   c.width = 256; c.height = 128;
   const g = c.getContext("2d");
   /* レビュー#42: 表現方法そのものを変更。従来は放射グラデーションのフェードで縁まで薄くなり、明るい空に溶けていた。陰レイヤーは不透明度を縁近くまで保つベタ寄りの楕円群にし、白い本体も内側を不透明に保つことでシルエットを持たせる */
-  for (const [x, y, r] of [[70, 104, 48], [120, 94, 62], [178, 104, 46], [105, 112, 54], [150, 114, 50]]) {
+  /* レビュー#49: 従来の楕円群は下端がキャンバス(128px)をはみ出し、スプライトの下端が直線に切り取られて見えた。全レイヤーの図形をキャンバス内に収まる中心・半径へ引き直した */
+  for (const [x, y, r] of [[70, 92, 44], [120, 84, 56], [178, 92, 42], [105, 96, 46], [150, 98, 42]]) {
     const grad = g.createRadialGradient(x, y, 4, x, y, r);
     grad.addColorStop(0, "rgba(96,124,158,0.98)");
     grad.addColorStop(0.72, "rgba(96,124,158,0.92)");
@@ -1356,7 +1357,7 @@ function cloudTexture() {
   }
   /* レビュー#43: 本体の上・横の輪郭が弱い件。白い本体の外側に一回り大きい青灰色の縁取りレイヤーを先に描き、白が空に溶ける境界に薄い輪郭線を持たせる */
   /* レビュー#44: #43の縁取りも放射フェードで空に溶けたため、縁近く（0.82）まで不透明度を保つベタ寄りに強め、半径も本体より約6大きくして輪郭として残す */
-  for (const [x, y, r] of [[70, 80, 53], [120, 66, 66], [178, 80, 51], [105, 88, 59], [150, 90, 55]]) {
+  for (const [x, y, r] of [[70, 72, 48], [120, 60, 56], [178, 72, 44], [105, 76, 48], [150, 78, 44]]) {
     const grad = g.createRadialGradient(x, y, 4, x, y, r);
     grad.addColorStop(0, "rgba(105,130,165,0.85)");
     grad.addColorStop(0.82, "rgba(105,130,165,0.80)");
@@ -1365,7 +1366,7 @@ function cloudTexture() {
     g.fillStyle = grad;
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
   }
-  for (const [x, y, r] of [[70, 80, 42], [120, 66, 54], [178, 80, 40], [105, 88, 48], [150, 90, 44]]) {
+  for (const [x, y, r] of [[70, 72, 38], [120, 60, 48], [178, 72, 36], [105, 76, 42], [150, 78, 38]]) {
     const grad = g.createRadialGradient(x, y, 4, x, y, r);
     grad.addColorStop(0, "rgba(255,255,255,1)");
     grad.addColorStop(0.68, "rgba(248,251,253,0.96)");
@@ -1733,6 +1734,8 @@ function setNight(on) {
   if (typeof seaMat !== "undefined") { seaMat.emissive.set(on ? 0x143d5c : 0x000000); seaMat.emissiveIntensity = on ? 0.35 : 0; }
   if (typeof stadiumLampMat !== "undefined" && stadiumLampMat) stadiumLampMat.emissiveIntensity = on ? 2.4 : 0.4;
   if (typeof stadiumGlows !== "undefined") for (const g of stadiumGlows) g.visible = on;
+  /* レビュー#49: 夜も雲が昼と同じ純白で夜空に浮いていたため、夜は青灰色へ落として統一感を出す */
+  if (typeof clouds !== "undefined") for (const c of clouds) { c.material.color.set(on ? 0x7d90ad : 0xf2f5f9); c.material.opacity = on ? 0.85 : 1.0; }
   nightBtn.textContent = on ? "☀️ 昼にする" : "🌙 夜にする";
 }
 nightBtn.addEventListener("click", () => setNight(!isNight));
