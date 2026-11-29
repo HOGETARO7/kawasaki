@@ -1350,10 +1350,10 @@ const cloudTex = cloudTexture();
 const clouds = [];
 for (let i = 0; i < 12; i++) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.85, depthWrite: false }));
-  const s = 26 + (i % 5) * 9;
+  const s = 22 + (i % 5) * 7;
   sp.scale.set(s, s / 2, 1);
-  /* 雲は島の上面（world scale 1.65 で約 y=6.6）より十分下に置く: 上面と同じ高さの雲が島の一部を隠すのを防ぐ（レビュー#30） */
-  sp.position.set(-160 + (i * 47) % 320, -28 + (i % 4) * 6, -70 + (i * 31) % 130);
+  /* 雲は岩錐の先端（scene座標で y≈-48）より下に置く: 雲が岩錐の中央部（y=-28〜-10）の手前を横切ると、白い拡散状に岩肌の模様を覆って薄れて見える（レビュー#40）。上面を隠さない（レビュー#30）に加え、下面も覆わない高さにする */
+  sp.position.set(-160 + (i * 47) % 320, -56 - (i % 3) * 5, -70 + (i * 31) % 130);
   sp.userData.speed = 0.9 + (i % 3) * 0.5;
   clouds.push(sp);
   scene.add(sp);
