@@ -22,7 +22,7 @@
     transition: opacity .35s ease;
   }
   /* 地図操作中はタイトルを薄くし、下に重なったスポットラベルを読めるようにする（レビュー#48） */
-  .title.dim { opacity: .15; }
+  .title.dim { opacity: .38; }
   .title .ribbon {
     display: inline-block; background: linear-gradient(#dfa458, var(--accent));
     color: #fff; font-weight: 800; font-size: clamp(15px, 3.2vw, 22px); letter-spacing: .06em;
@@ -643,6 +643,13 @@ fallTexCanvas.width = 32; fallTexCanvas.height = 128;
   g.fillStyle = "rgba(140,200,245,0.78)"; g.fillRect(0, 0, 32, 128);
   g.fillStyle = "rgba(255,255,255,0.75)";
   for (let i = 0; i < 10; i++) g.fillRect((i * 29) % 32, (i * 37) % 128, 3, 26);
+  /* レビュー#53: 下端を徐々に透明にして、水が空中で霧散する形にする。
+     一様な帯のまま切り落とすと、低角度・夜間に「宙に浮く白いリボン」に見えた。 */
+  const fade = g.createLinearGradient(0, 84, 0, 128);
+  fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(1, "rgba(0,0,0,1)");
+  g.globalCompositeOperation = "destination-out";
+  g.fillStyle = fade; g.fillRect(0, 84, 32, 44);
+  g.globalCompositeOperation = "source-over";
 }
 const fallTex = new THREE.CanvasTexture(fallTexCanvas);
 fallTex.wrapS = fallTex.wrapT = THREE.RepeatWrapping;
@@ -659,6 +666,16 @@ function waterfall(x, z, w = 4) {
   m.position.set(x, TOP - 2.0, z);
   m.rotation.x = -0.1;
   world.add(m);
+  /* レビュー#53: 上端に島の上面から流れ出る「唇（リップ）」を付け、滝が縁から
+     切り離された帯に見えないようにする。上面(y=TOP+4.0)の少し上を北側へ伸ばす。 */
+  const lip = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, 2.0),
+    new THREE.MeshBasicMaterial({ map: fallTex.clone(), transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+  );
+  lip.material.map.repeat.set(1, 0.5);
+  lip.rotation.x = -Math.PI / 2;
+  lip.position.set(x, TOP + 4.02, z - 1.0);
+  world.add(lip);
   return m;
 }
 const falls = [waterfall(-30, 22.9), waterfall(36.8, 30.2, 3), waterfall(41, 19.8, 3)];
