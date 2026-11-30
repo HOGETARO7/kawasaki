@@ -1618,6 +1618,41 @@ const train = new THREE.Group();
     world.add(bush);
   });
 }
+/* レビュー#70: ラ・チッタデッラ広場のイルミネーション（季節感・夜のランドマーク強化）。
+   広場リング（中心 (38.8,14.2)・半径2.48）の縁に沿う小球12個と、町家2棟（西棟 (36.0,14.1) 高さ4.6／
+   東棟 (41.2,14.0) 高さ4.0）の屋根際を結ぶ弧状のストリングライト11球で構成する。球は地表の
+   占有物ではなく上空の装飾で、建物・広場・車ルートとは干渉しない。グループごと extraNightGlows へ
+   登録し、昼は不可視（setNight 連動）。色は暖色・赤・緑・金の4色を交互にし、明滅で賑わいを出す */
+const cittaLights = (() => {
+  const g = new THREE.Group();
+  const cols = [0xffc46b, 0xff5a4b, 0x63d97a, 0xffd76b];
+  const mats = cols.map(c => new THREE.MeshStandardMaterial({ color: 0x222222, emissive: c, emissiveIntensity: 1.7, roughness: 0.4 }));
+  const bulbGeo = new THREE.SphereGeometry(0.13, 8, 8);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const b = new THREE.Mesh(bulbGeo, mats[i % 4]);
+    b.position.set(38.8 + Math.cos(a) * 2.48, TOP + 5.05, 14.2 + Math.sin(a) * 2.48);
+    g.add(b);
+  }
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    const b = new THREE.Mesh(bulbGeo, mats[(i + 1) % 4]);
+    b.position.set(36.0 + (41.2 - 36.0) * t, TOP + 4.0 + 4.35 - Math.sin(t * Math.PI) * 0.55, 14.05);
+    g.add(b);
+  }
+  const glow = nightGlow(38.8, TOP + 5.4, 14.2, 6.5);
+  world.add(glow);
+  g.visible = false;
+  world.add(g);
+  extraNightGlows.push(g);
+  return { g, mats };
+})();
+(function animateCittaLights() {
+  requestAnimationFrame(animateCittaLights);
+  if (!cittaLights.g.visible) return;
+  const tt = performance.now() / 1000;
+  cittaLights.mats.forEach((m, i) => { m.emissiveIntensity = 1.45 + Math.sin(tt * 2.4 + i * 1.7) * 0.55; });
+})();
 /* 空き地の活用（2026-11-28 大型修正・段階5／本人フィードバック「空いているところをしっかり有効活用しよう」）:
    川崎駅東の臨海部に倉庫・工場・タンク群（扇島・東扇島の臨海工業地帯のイメージ）、
    南武線北側の線路沿いに工場2棟、北西（麻生区側）と中原区の住宅地に家を追加した。
@@ -2237,6 +2272,32 @@ const fireworks = (() => {
   }
   posA.needsUpdate = true;
 })();
+/* レビュー#70: 島の北側の空にかかる虹（遊び心の要素）。scene 直置きで、多摩川側の奥
+   （z=-58）に7色の細いトーラス弧を同心に重ねる。半径36〜42.6・高さは頂点で約42となり、
+   飛行機の周回（半径66・高さ40）や気球（高さ54〜58・z=-52前後）とは重ならず、鳥の群れ
+   （半径44〜58・高さ24〜27.5）より奥にあって地形・線路の判読は妨げない。半透明で
+   ゆっくり明滅させ、夜は setNight で消す */
+const rainbow = (() => {
+  const g = new THREE.Group();
+  const cols = [0xff5a4b, 0xff9f43, 0xffd76b, 0x63d97a, 0x4ba3ff, 0x5a6bd9, 0x9b6bd9];
+  const mats = [];
+  cols.forEach((c, i) => {
+    const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.5, depthWrite: false, fog: false });
+    mats.push(m);
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(36 + i * 1.1, 0.5, 8, 64, Math.PI), m);
+    g.add(arc);
+  });
+  g.position.set(0, 2, -58);
+  scene.add(g);
+  return { g, mats };
+})();
+(function animateRainbow() {
+  requestAnimationFrame(animateRainbow);
+  if (!rainbow.g.visible) return;
+  const tt = performance.now() / 1000;
+  const o = 0.38 + Math.sin(tt * 0.22) * 0.14;
+  for (const m of rainbow.mats) m.opacity = o;
+})();
 (function animateRichK() {
   requestAnimationFrame(animateRichK);
   const tt = performance.now() / 1000;
@@ -2335,6 +2396,8 @@ function setNight(on) {
   if (typeof extraNightGlows !== "undefined") for (const g of extraNightGlows) g.visible = on;
   /* レビュー#67: 花火は夜だけ表示する */
   if (typeof fireworks !== "undefined") fireworks.pts.visible = on;
+  /* レビュー#70: 虹は昼の空の要素のため夜は消す */
+  if (typeof rainbow !== "undefined") rainbow.g.visible = !on;
   /* レビュー#49: 夜も雲が昼と同じ純白で夜空に浮いていたため、夜は青灰色へ落として統一感を出す */
   if (typeof clouds !== "undefined") for (const c of clouds) { c.material.color.set(on ? 0x7d90ad : 0xf2f5f9); c.material.opacity = on ? 0.85 : 1.0; }
   nightBtn.textContent = on ? "☀️ Day" : "🌙 Night";
