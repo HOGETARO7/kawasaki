@@ -749,6 +749,21 @@ const cargoShip = (() => {
   const navMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffffff, emissiveIntensity: 1.6 });
   const mastLight = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), navMat);
   mastLight.position.set(-2.7, 3.05, 0); g.add(mastLight);
+  /* レビュー#66: 夜間の航海灯を強化（#65の残課題）。舷側灯（左舷=赤・右舷=緑の小球）を
+     船体両舷に追加し、マスト灯には夜だけ表示するグローを重ねて、夜画面でも船の向きと
+     位置が読めるようにする。グローは extraNightGlows 経由で setNight と連動する */
+  const portLight = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8),
+    new THREE.MeshStandardMaterial({ color: 0x1a0505, emissive: 0xff2a1a, emissiveIntensity: 2.2 }));
+  portLight.position.set(2.9, 1.35, -1.06); g.add(portLight);
+  const stbdLight = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8),
+    new THREE.MeshStandardMaterial({ color: 0x051a05, emissive: 0x2aff5a, emissiveIntensity: 2.2 }));
+  stbdLight.position.set(2.9, 1.35, 1.06); g.add(stbdLight);
+  const shipGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: warmGlowTex, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+  shipGlow.scale.set(2.4, 2.4, 1);
+  shipGlow.position.set(-2.7, 3.05, 0);
+  shipGlow.visible = false;
+  extraNightGlows.push(shipGlow);
+  g.add(shipGlow);
   const wake = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.7),
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32, depthWrite: false }));
   wake.rotation.x = -Math.PI / 2; wake.position.set(-5.2, 0.1, 0); g.add(wake);
@@ -1055,6 +1070,42 @@ function bridge(x) {
 }
 bridge(-27);
 bridge(9);
+/* レビュー#66: 多摩川を往く小型の川船（船体・船首・窓帯付きキャビン・屋根・航跡）。
+   航路は2つの橋（二子橋 -27／丸子橋 9）に掛からない中間の区間 x=-20〜2 をゆっくり往復し、
+   川の中心線 riverZAt(x) に追随する。船幅0.9は川幅（半幅2.75以上）の内側に収まり、
+   船体前後端（半長1.6）を含めても橋の橋脚帯まで7以上離れることを確認済み。
+   高さは水面 (TOP+4.12) から約1.0で、橋のデッキ下面には元々届かない低さ */
+const riverBoat = (() => {
+  const g = new THREE.Group();
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x33658a, roughness: 0.55 });
+  g.add(box(3.2, 0.38, 0.9, hullMat, 0, 0.19, 0)); // 船体
+  g.add(box(3.2, 0.1, 0.94, new THREE.MeshStandardMaterial({ color: 0xf2f4f6, roughness: 0.6 }), 0, 0.42, 0, false)); // 白い縁
+  const bow = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.0, 4), hullMat);
+  bow.rotation.z = -Math.PI / 2; bow.rotation.y = Math.PI / 4; bow.scale.set(1, 1, 0.55);
+  bow.position.set(2.05, 0.19, 0); bow.castShadow = true; g.add(bow); // 船首
+  const cabin = box(1.7, 0.52, 0.72, new THREE.MeshStandardMaterial({ color: 0xf6f8fa, roughness: 0.5 }), -0.25, 0.73, 0);
+  g.add(cabin);
+  g.add(box(1.74, 0.22, 0.76, new THREE.MeshStandardMaterial({ color: 0x7fa8bf, roughness: 0.15, metalness: 0.3 }), -0.25, 0.78, 0, false)); // キャビンの窓帯
+  g.add(box(1.95, 0.08, 0.86, new THREE.MeshStandardMaterial({ color: 0x9e3d1e, roughness: 0.7 }), -0.25, 1.03, 0, false)); // 屋根
+  const wake = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.8),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false }));
+  wake.rotation.x = -Math.PI / 2; wake.position.set(-2.6, 0.06, 0); g.add(wake); // 航跡
+  g.traverse(o => { if (o.isMesh && o !== wake) o.castShadow = true; });
+  world.add(g);
+  return g;
+})();
+(function animateRiverBoat() {
+  requestAnimationFrame(animateRiverBoat);
+  const tt = performance.now() / 1000;
+  const span = 22, ph = (tt * 0.55) % (span * 2); // x=-20〜2 を 0.55/s で往復
+  const goEast = ph < span;
+  const px = goEast ? -20 + ph : 2 - (ph - span);
+  const slope = (riverZAt(px + 1) - riverZAt(px - 1)) / 2;
+  const vx = goEast ? 1 : -1, vz = goEast ? slope : -slope;
+  riverBoat.position.set(px, TOP + 4.2 + Math.sin(tt * 1.1) * 0.04, riverZAt(px));
+  riverBoat.rotation.y = Math.atan2(-vz, vx);
+  riverBoat.rotation.z = Math.sin(tt * 0.9) * 0.02;
+})();
 let stadiumLampMat = null; // 夜間に照明塔を強く光らせるため setNight から参照する
 const stadiumGlows = []; // 夜だけ表示する照明塔のグロー（スプライト）。昼は非表示
 /* 等々力緑地のスタジアム: 旧位置(11,-4.9・半径2.7)は武蔵小杉駅舎(9,-6.5・8×5.5)と線路帯・メイン通りに重なっていたため、
