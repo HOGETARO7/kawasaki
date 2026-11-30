@@ -2423,6 +2423,83 @@ const rainbow = (() => {
 })();
 
 
+/* レビュー#72: 夜空の月と流れ星（遊び心・夜の眺めの賑わい）。月は scene 直置きで北西の
+   空 (-160, 30, -140) に置く遠景で、初期カメラへの投影で画面内（左上・タイトルリボンの
+   左側）に入ることを計算と実測で確認済み。飛行機の周回（半径66・高さ40）・気球（高さ54〜58・z=-52前後）・虹（z=-58）・
+   鳥の群れ（高さ24〜27.5）のいずれとも重ならず、地形・線路の判読にも影響しない。流れ星は
+   高さ55〜62・z=-100〜-120 の遠景（同じく投影で画面内を確認）を短時間だけ横切る筋で、
+   既存の空の要素と干渉しない。どちらも夜だけ表示し、setNight で連動させる */
+const moonGroup = (() => {
+  const g = new THREE.Group();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const grad = ctx.createRadialGradient(110, 105, 20, 128, 128, 126);
+  grad.addColorStop(0, "#fdf8e7"); grad.addColorStop(0.75, "#f3ead2"); grad.addColorStop(1, "#e6dcc0");
+  ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(128, 128, 124, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "rgba(168,158,132,0.35)";
+  [[86, 92, 20], [168, 142, 15], [118, 176, 11], [182, 82, 9], [70, 152, 8]].forEach(([x, y, r]) => {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  });
+  const tex = new THREE.CanvasTexture(cv);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(14, 40),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, fog: false, depthWrite: false }));
+  g.add(disc);
+  const glowCv = document.createElement("canvas"); glowCv.width = glowCv.height = 128;
+  const gx = glowCv.getContext("2d");
+  const gr = gx.createRadialGradient(64, 64, 6, 64, 64, 64);
+  gr.addColorStop(0, "rgba(214,228,255,0.55)"); gr.addColorStop(0.4, "rgba(190,208,245,0.20)"); gr.addColorStop(1, "rgba(190,208,245,0)");
+  gx.fillStyle = gr; gx.fillRect(0, 0, 128, 128);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glowCv), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  glow.scale.set(52, 52, 1);
+  g.add(glow);
+  g.position.set(-160, 30, -140);
+  g.lookAt(0, 10, 0);
+  g.visible = false;
+  scene.add(g);
+  return g;
+})();
+const meteorsGroup = (() => {
+  const g = new THREE.Group();
+  const tailCv = document.createElement("canvas"); tailCv.width = 128; tailCv.height = 8;
+  const tx = tailCv.getContext("2d");
+  const tg = tx.createLinearGradient(0, 0, 128, 0);
+  tg.addColorStop(0, "rgba(255,255,255,0)"); tg.addColorStop(0.75, "rgba(230,240,255,0.55)"); tg.addColorStop(1, "rgba(255,255,255,0.95)");
+  tx.fillStyle = tg; tx.fillRect(0, 0, 128, 8);
+  const tailTex = new THREE.CanvasTexture(tailCv);
+  const starts = [[60, 60, -110], [40, 55, -120], [20, 62, -100]];
+  const list = [];
+  starts.forEach(([sx, sy, sz], i) => {
+    const m = new THREE.Group();
+    const tail = new THREE.Mesh(new THREE.PlaneGeometry(11, 0.5),
+      new THREE.MeshBasicMaterial({ map: tailTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    tail.position.x = -5.2; m.add(tail);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, fog: false }));
+    m.add(head);
+    m.userData = { sx, sy, sz, off: i * 3.7, tailMat: tail.material, headMat: head.material };
+    m.rotation.z = Math.atan2(-0.42, -0.91);
+    g.add(m); list.push(m);
+  });
+  g.visible = false;
+  scene.add(g);
+  return { g, list };
+})();
+(function animateMeteors() {
+  requestAnimationFrame(animateMeteors);
+  if (!meteorsGroup.g.visible) return;
+  const tt = performance.now() / 1000;
+  const cycle = 11, dur = 1.15;
+  for (const m of meteorsGroup.list) {
+    const u = m.userData;
+    const age = (tt + u.off) % cycle;
+    if (age > dur) { u.tailMat.opacity = 0; u.headMat.opacity = 0; continue; }
+    const p = age / dur;
+    m.position.set(u.sx - 62 * p, u.sy - 27 * p, u.sz + 6 * p);
+    const o = Math.sin(Math.PI * p) * 0.95;
+    u.tailMat.opacity = o; u.headMat.opacity = o;
+  }
+})();
+
 /* ================= 夜モード（衛星写真の夜マップ風） ================= */
 const bgDayTex = scene.background;
 const bgNightTex = (() => {
@@ -2486,6 +2563,9 @@ function setNight(on) {
   if (typeof fireworks !== "undefined") fireworks.pts.visible = on;
   /* レビュー#70: 虹は昼の空の要素のため夜は消す */
   if (typeof rainbow !== "undefined") rainbow.g.visible = !on;
+  /* レビュー#72: 月と流れ星は夜だけ表示する */
+  if (typeof moonGroup !== "undefined") moonGroup.visible = on;
+  if (typeof meteorsGroup !== "undefined") meteorsGroup.g.visible = on;
   /* レビュー#49: 夜も雲が昼と同じ純白で夜空に浮いていたため、夜は青灰色へ落として統一感を出す */
   if (typeof clouds !== "undefined") for (const c of clouds) { c.material.color.set(on ? 0x7d90ad : 0xf2f5f9); c.material.opacity = on ? 0.85 : 1.0; }
   nightBtn.textContent = on ? "☀️ Day" : "🌙 Night";
