@@ -610,6 +610,28 @@ slimCells.forEach(([bx, bz, h], i) => {
   g.position.set(35.2, TOP + 4.0, -0.3); // 川崎駅舎(30.5,-2)の西端に寄せた時計台
   world.add(g);
 }
+/* レビュー#64（2026-11-30、本人指示「藤沢と同じくランドマークを際立たせ全体の見栄えを良くする」）:
+   夜だけ表示するグロー（スプライト）の受け皿と、温かい光の放射テクスチャをここで用意する。
+   setNight から extraNightGlows を辿って表示を切り替える。 */
+const extraNightGlows = [];
+const warmGlowTex = (() => {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+  const gx = cv.getContext("2d");
+  const gr = gx.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, "rgba(255,214,140,0.95)");
+  gr.addColorStop(0.35, "rgba(255,186,92,0.42)");
+  gr.addColorStop(1, "rgba(255,186,92,0)");
+  gx.fillStyle = gr; gx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(cv);
+})();
+function nightGlow(x, y, z, s) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: warmGlowTex, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+  sp.scale.set(s, s, 1);
+  sp.position.set(x, y, z);
+  sp.visible = false;
+  extraNightGlows.push(sp);
+  return sp;
+}
 /* 港のクレーンとコンテナ、灯台 */
 function crane(x, z) {
   const g = new THREE.Group();
@@ -637,9 +659,71 @@ for (let i = 0; i < 3; i++) {
   body.position.y = 3.25; body.castShadow = true;
   const cap = cone(1.5, 1.8, MAT.roofR, 0, 7.4, 0, 10);
   g.add(body, cap);
+  /* レビュー#64: 灯台の灯火帯（塔上部の発光バンド）。塔身（上端半径1.1）より僅かに太くし、
+     全周から灯りとして読めるようにする。夜はグローも重ねる */
+  const lampBand = new THREE.Mesh(new THREE.CylinderGeometry(1.17, 1.17, 0.5, 10),
+    new THREE.MeshStandardMaterial({ color: 0xffe9b8, emissive: 0xffc46b, emissiveIntensity: 0.85, roughness: 0.4 }));
+  lampBand.position.y = 6.15;
+  g.add(lampBand);
   g.position.set(52, TOP + 4.0, -2.45);
   world.add(g);
+  world.add(nightGlow(52, TOP + 10.15, -2.45, 7.5));
 }
+/* レビュー#64: 港と工場の航空障害灯（赤い小球）。クレーン梁の上と工場の煙突の先端に置き、
+   夜景の「臨海工業地帯」の読み取りを強める。常時発光（夜は暗さで相対的に目立つ） */
+{
+  const warnMat = new THREE.MeshStandardMaterial({ color: 0x3a0d0d, emissive: 0xff2a1a, emissiveIntensity: 1.5, roughness: 0.5 });
+  const warnGeo = new THREE.SphereGeometry(0.24, 8, 8);
+  /* クレーン: 梁（中心 y=TOP+4+8.2、厚み0.7）の上面 */
+  [[46.8, -6.85], [49.3, -5.85]].forEach(([x, z]) => {
+    const w = new THREE.Mesh(warnGeo, warnMat); w.position.set(x, TOP + 12.85, z); world.add(w);
+  });
+  /* 工場の煙突先端: factoryK の煙突は (x + w*0.3, z)、高さは本体 h + 2.2 */
+  [[42.02, 7.0, 3.2], [38.52, -16.2, 3.0], [43.02, -15.9, 3.4]].forEach(([x, z, h]) => {
+    const w = new THREE.Mesh(warnGeo, warnMat); w.position.set(x, TOP + 4.0 + h + 2.35, z); world.add(w);
+  });
+}
+/* レビュー#64: 海を巡るヨット（白い帆＋マスト＋船体）。海プレート（中心(62,-2)・半径x13/z10）の
+   内側に収まる楕円軌道（中心(64,-2)・rx8/rz5.5）をゆっくり周回する。灯台 (52,-2.45) までの
+   最接近は西端 (56,-2) で約4、島の東端（x≈53.7）にも掛からないことを確認済み */
+const sailboat = (() => {
+  const g = new THREE.Group();
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f6, roughness: 0.45 });
+  const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), hullMat);
+  hull.scale.set(1.75, 0.48, 0.58);
+  hull.castShadow = true;
+  g.add(hull);
+  const stripe = new THREE.Mesh(new THREE.SphereGeometry(1.01, 14, 10), new THREE.MeshStandardMaterial({ color: 0x2b6cb0, roughness: 0.5 }));
+  stripe.scale.set(1.75, 0.2, 0.58);
+  stripe.position.y = 0.16;
+  g.add(stripe);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.7, 6), MAT.gray);
+  mast.position.set(0.1, 1.55, 0);
+  g.add(mast);
+  const sailMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, side: THREE.DoubleSide });
+  const sailShape = new THREE.Shape();
+  sailShape.moveTo(0, 0); sailShape.lineTo(0, 2.25); sailShape.lineTo(1.45, 0.18); sailShape.closePath();
+  const sail = new THREE.Mesh(new THREE.ShapeGeometry(sailShape), sailMat);
+  sail.position.set(0.18, 0.35, 0);
+  g.add(sail);
+  const jibShape = new THREE.Shape();
+  jibShape.moveTo(0, 0); jibShape.lineTo(0, 1.95); jibShape.lineTo(-1.15, 0.15); jibShape.closePath();
+  const jib = new THREE.Mesh(new THREE.ShapeGeometry(jibShape), sailMat);
+  jib.position.set(0.02, 0.35, 0);
+  g.add(jib);
+  world.add(g);
+  return g;
+})();
+(function animateBoat() {
+  requestAnimationFrame(animateBoat);
+  const tt = performance.now() / 1000;
+  const a = tt * 0.045;
+  const px = 64 + Math.cos(a) * 8, pz = -2 + Math.sin(a) * 5.5;
+  const dx = -Math.sin(a) * 8, dz = Math.cos(a) * 5.5;
+  sailboat.position.set(px, TOP + 3.82 + Math.sin(tt * 0.9) * 0.09, pz);
+  sailboat.rotation.y = Math.atan2(-dz, dx);
+  sailboat.rotation.z = 0.07 + Math.sin(tt * 0.7) * 0.02;
+})();
 /* 滝（島の縁から落ちる水） */
 const fallTexCanvas = document.createElement("canvas");
 fallTexCanvas.width = 32; fallTexCanvas.height = 128;
@@ -810,6 +894,8 @@ const falls = [waterfall(-29.6, 25.8, 4.2, 1.3, 0.95, 0), waterfall(36.8, 30.2, 
   const mat = new THREE.MeshStandardMaterial({ color: 0xe9eef2, roughness: 0.6 });
   world.add(box(3.4, h, 3.4, mat, x, TOP + 4.0 + h / 2, z));
   world.add(box(3.8, 0.7, 3.8, MAT.gray, x, TOP + 4.0 + h + 0.3, z));
+  /* レビュー#64: 素の壁面が白い箱に読めるため、ガラス帯（winMatG）を3段巻いてタワマンの階層感を出す */
+  for (const f of [0.3, 0.55, 0.8]) world.add(box(3.46, 0.85, 3.46, winMatG, x, TOP + 4.0 + h * f, z, false));
 });
 /* ラゾーナ川崎プラザ（大きなドーム屋根の広場） */
 {
@@ -852,6 +938,9 @@ const falls = [waterfall(-29.6, 25.8, 4.2, 1.3, 0.95, 0), waterfall(36.8, 30.2, 
   const fin3 = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), goldMat); fin3.position.y = py + 1.62; pagoda.add(fin3);
   pagoda.position.set(38.1, TOP + 4.18, 19.2);
   pagoda.rotation.y = Math.PI / 8;
+  /* レビュー#64: 本人指示で五重塔を誇張（縦1.35・横1.12）。横の拡大は基壇半径 2.75→3.08 までで、
+     大山門の屋根（最接近2.76・高さ方向は基壇と重ならない）と商店 (35.8,23.5) との離隔を確認済み */
+  pagoda.scale.set(1.12, 1.35, 1.12);
   world.add(pagoda);
   /* 大山門（西の入口）: 朱の柱＋白壁＋二重の瓦屋根＋扁額 */
   const gate = new THREE.Group();
@@ -862,7 +951,21 @@ const falls = [waterfall(-29.6, 25.8, 4.2, 1.3, 0.95, 0), waterfall(36.8, 30.2, 
   gate.add(box(2.7, 0.34, 1.25, tileMat, 0, 3.28, 0));
   gate.add(box(1.15, 0.55, 0.1, goldMat, 0, 2.05, 0.78, false)); // 扁額
   gate.position.set(33.3, TOP + 4.0, 20.9);
+  gate.scale.set(1.1, 1.18, 1.1); // レビュー#64: 塔の誇張に合わせて門も一回り大きく
   world.add(gate);
+  /* レビュー#64: 参道の赤提灯（門の両脇）。柱＋赤い球＋金の小蓋。提灯球は常時発光で夜も読める */
+  const lanternMat = new THREE.MeshStandardMaterial({ color: 0xd23c2a, emissive: 0xff4030, emissiveIntensity: 0.55, roughness: 0.6 });
+  const poleMatD = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.8 });
+  [[33.9, 19.55], [33.9, 22.25]].forEach(([lx, lz]) => {
+    const lg = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.7, 6), poleMatD);
+    pole.position.y = 0.85; lg.add(pole);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), lanternMat);
+    ball.scale.y = 0.85; ball.position.y = 1.95; lg.add(ball);
+    lg.add(box(0.2, 0.09, 0.2, goldMat, 0, 2.24, 0, false));
+    lg.position.set(lx, TOP + 4.0, lz);
+    world.add(lg);
+  });
   /* 表参道: 門から境内への石畳 */
   world.add(box(1.9, 0.12, 1.5, stoneMat, 34.5, TOP + 4.06, 20.9, false));
   /* 石灯籠（参道の両側） */
@@ -1263,27 +1366,31 @@ const train = new THREE.Group();
   cittaBuilding(36.0, 14.1, 2.6, 2.8, 4.6, ochreMat);
   cittaBuilding(41.2, 14.0, 2.6, 2.8, 4.0, sienaMat);
   /* 時計塔（広場の南東・チッタの目印）: レンガ塔＋時計室（4面に盤）＋ピラミッド屋根＋金の球。
-     旧版（高さ7・盤半径0.44）は周囲に埋もれたため、塔9.6・盤半径0.58へ大型化した。 */
+     旧版（高さ7・盤半径0.44）は周囲に埋もれたため、塔9.6・盤半径0.58へ大型化した。
+     レビュー#64: 本人指示でさらに誇張し、塔身 8.2→9.6・時計室を 9.45→10.85 へ引き上げ、盤も 0.58→0.66 に拡大。
+     夜は時計室に暖かいグローを重ねてランドマークとして光らせる */
   {
     const ct = new THREE.Group();
-    ct.add(box(1.5, 8.2, 1.5, brickMat, 0, 4.1, 0));
-    ct.add(box(1.7, 0.5, 1.7, creamMat, 0, 8.45, 0, false)); // 時計室の下枠
-    ct.add(box(2.0, 1.5, 2.0, brickMat, 0, 9.45, 0));        // 時計室
+    ct.add(box(1.5, 9.6, 1.5, brickMat, 0, 4.8, 0));
+    ct.add(box(1.7, 0.5, 1.7, creamMat, 0, 9.85, 0, false)); // 時計室の下枠
+    ct.add(box(2.0, 1.5, 2.0, brickMat, 0, 10.85, 0));        // 時計室
     const handMat = new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.6 });
     const faceAt = (fx, fz, ry) => {
       const grp = new THREE.Group();
-      const face = new THREE.Mesh(new THREE.CircleGeometry(0.58, 22), MAT.white);
+      const face = new THREE.Mesh(new THREE.CircleGeometry(0.66, 22), MAT.white);
       grp.add(face);
-      const hourH = box(0.07, 0.32, 0.02, handMat, 0, 0.08, 0.02, false); hourH.rotation.z = -0.7; grp.add(hourH);
-      const minH = box(0.06, 0.46, 0.02, handMat, 0.12, 0, 0.02, false); minH.rotation.z = -Math.PI / 2 + 0.35; grp.add(minH);
-      grp.position.set(fx, 9.45, fz);
+      const hourH = box(0.07, 0.36, 0.02, handMat, 0, 0.09, 0.02, false); hourH.rotation.z = -0.7; grp.add(hourH);
+      const minH = box(0.06, 0.52, 0.02, handMat, 0.14, 0, 0.02, false); minH.rotation.z = -Math.PI / 2 + 0.35; grp.add(minH);
+      grp.position.set(fx, 10.85, fz);
       grp.rotation.y = ry;
       ct.add(grp);
     };
     faceAt(0, 1.01, 0); faceAt(0, -1.01, Math.PI); faceAt(1.01, 0, Math.PI / 2); faceAt(-1.01, 0, -Math.PI / 2);
-    const ctRoof = cone(1.55, 1.5, MAT.roofB, 0, 10.95, 0, 4); ctRoof.rotation.y = Math.PI / 4; ct.add(ctRoof);
+    const ctRoof = cone(1.55, 1.5, MAT.roofB, 0, 12.35, 0, 4); ctRoof.rotation.y = Math.PI / 4; ct.add(ctRoof);
     const spire = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), goldMatC);
-    spire.position.y = 11.85; ct.add(spire);
+    spire.position.y = 13.25; ct.add(spire);
+    const ctGlow = nightGlow(0, 10.85, 0, 5.2);
+    ct.add(ctGlow);
     ct.position.set(41.0, TOP + 4.0, 16.3);
     world.add(ct);
   }
@@ -1479,6 +1586,9 @@ const haneda = new THREE.Group();
   }
   const pp1 = parkedPlane(0xff9f2e); pp1.scale.setScalar(0.88); pp1.position.set(1.7, 2.54, 3.1); pp1.rotation.y = 0.12; ap.add(pp1);
   const pp2 = parkedPlane(0x2b6cb0); pp2.scale.setScalar(0.88); pp2.position.set(5.7, 2.54, 3.2); pp2.rotation.y = -0.08; ap.add(pp2);
+  /* レビュー#64: 駐機を3機に増やして空港の賑わいを出す。西端の遠隔スポットに角度を付けて置き、
+     翼端がターミナル前面（z=4.5）と管制塔 (-7.6,5.6) に届かないことを座標確認済み */
+  const pp3 = parkedPlane(0x2f855a); pp3.scale.setScalar(0.88); pp3.position.set(-4.6, 2.54, 2.2); pp3.rotation.y = 0.5; ap.add(pp3);
   for (const bx of [1.3, 5.4]) ap.add(box(0.55, 0.5, 1.5, concreteH, bx, 3.35, 4.35, false)); // ブリッジ
   haneda.position.set(95, 10, -44);
   scene.add(haneda);
@@ -1905,6 +2015,8 @@ function setNight(on) {
   if (typeof seaMat !== "undefined") { seaMat.emissive.set(on ? 0x143d5c : 0x000000); seaMat.emissiveIntensity = on ? 0.35 : 0; }
   if (typeof stadiumLampMat !== "undefined" && stadiumLampMat) stadiumLampMat.emissiveIntensity = on ? 2.4 : 0.4;
   if (typeof stadiumGlows !== "undefined") for (const g of stadiumGlows) g.visible = on;
+  /* レビュー#64: 灯台とチッタ時計塔のグローも夜だけ表示する */
+  if (typeof extraNightGlows !== "undefined") for (const g of extraNightGlows) g.visible = on;
   /* レビュー#49: 夜も雲が昼と同じ純白で夜空に浮いていたため、夜は青灰色へ落として統一感を出す */
   if (typeof clouds !== "undefined") for (const c of clouds) { c.material.color.set(on ? 0x7d90ad : 0xf2f5f9); c.material.opacity = on ? 0.85 : 1.0; }
   nightBtn.textContent = on ? "☀️ Day" : "🌙 Night";
