@@ -669,6 +669,28 @@ for (let i = 0; i < 3; i++) {
   world.add(g);
   world.add(nightGlow(52, TOP + 10.15, -2.45, 7.5));
 }
+/* レビュー#68: 灯台の回転光条（夜のみ）。灯火帯（52, TOP+10.15, -2.45）を軸に、細い付け根から
+   外へ広がる半透明コーン2本を対向させてゆっくり回す。表示は extraNightGlows 経由で setNight と連動し、
+   昼は不可視で第一画面に影響しない。長さ13は海側へ届く範囲で、光なので地形・線路の判読は妨げない */
+const lighthouseBeam = (() => {
+  const pivot = new THREE.Group();
+  pivot.position.set(52, TOP + 10.15, -2.45);
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const beamGeo = new THREE.CylinderGeometry(2.6, 0.25, 13, 14, 1, true);
+  const b1 = new THREE.Mesh(beamGeo, beamMat);
+  b1.rotation.z = -Math.PI / 2; b1.position.x = 6.5;
+  const b2 = new THREE.Mesh(beamGeo, beamMat);
+  b2.rotation.z = Math.PI / 2; b2.position.x = -6.5;
+  pivot.add(b1, b2);
+  pivot.visible = false;
+  world.add(pivot);
+  extraNightGlows.push(pivot);
+  return pivot;
+})();
+(function animateLighthouseBeam() {
+  requestAnimationFrame(animateLighthouseBeam);
+  lighthouseBeam.rotation.y = performance.now() / 1000 * 0.35;
+})();
 /* レビュー#64: 港と工場の航空障害灯（赤い小球）。クレーン梁の上と工場の煙突の先端に置き、
    夜景の「臨海工業地帯」の読み取りを強める。常時発光（夜は暗さで相対的に目立つ） */
 {
@@ -683,6 +705,41 @@ for (let i = 0; i < 3; i++) {
     const w = new THREE.Mesh(warnGeo, warnMat); w.position.set(x, TOP + 4.0 + h + 2.35, z); world.add(w);
   });
 }
+/* レビュー#68: 工場の煙突から立ちのぼる煙（臨海工業地帯の生活感）。煙突先端の座標は上の障害灯と
+   同じ検証済みの3か所（煙突口 = TOP+4.0+h+2.2）を使い、各煙突に4つの煙スプライトをずらして循環させ、
+   上昇しながら東へ流れ、膨らんで薄くなる。控えめな不透明度で建物・ラベルの判読は妨げない */
+const chimneySmoke = (() => {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+  const gx = cv.getContext("2d");
+  const gr = gx.createRadialGradient(64, 64, 6, 64, 64, 62);
+  gr.addColorStop(0, "rgba(235,238,240,0.85)");
+  gr.addColorStop(0.55, "rgba(215,220,225,0.38)");
+  gr.addColorStop(1, "rgba(215,220,225,0)");
+  gx.fillStyle = gr; gx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(cv);
+  const tops = [[42.02, 7.0, 3.2], [38.52, -16.2, 3.0], [43.02, -15.9, 3.4]];
+  const puffs = [];
+  for (const [x, z, h] of tops) {
+    for (let i = 0; i < 4; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, color: 0xb4bec8 }));
+      sp.userData = { x, z, top: TOP + 4.0 + h + 2.2, off: i / 4 };
+      world.add(sp);
+      puffs.push(sp);
+    }
+  }
+  return puffs;
+})();
+(function animateChimneySmoke() {
+  requestAnimationFrame(animateChimneySmoke);
+  const tt = performance.now() / 1000;
+  for (const sp of chimneySmoke) {
+    const p = (tt / 7 + sp.userData.off) % 1;
+    sp.position.set(sp.userData.x + p * 2.4, sp.userData.top + 0.3 + p * 4.6, sp.userData.z + p * 0.5);
+    const s = 1.3 + p * 3.0;
+    sp.scale.set(s, s, 1);
+    sp.material.opacity = 0.62 * (1 - p) * Math.min(1, p / 0.12);
+  }
+})();
 /* レビュー#64: 海を巡るヨット（白い帆＋マスト＋船体）。海プレート（中心(62,-2)・半径x13/z10）の
    内側に収まる楕円軌道（中心(64,-2)・rx8/rz5.5）をゆっくり周回する。灯台 (52,-2.45) までの
    最接近は西端 (56,-2) で約4、島の東端（x≈53.7）にも掛からないことを確認済み */
