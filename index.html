@@ -1473,6 +1473,49 @@ const kayaks = (() => {
     k.paddle.rotation.y = Math.sin(tt * 1.9 + k.off) * 0.22;
   }
 })();
+/* レビュー#75: 多摩川を泳ぐカルガモの親子3羽（遊び心・生活感・当日最終回）。
+   流線形の胴＋頭＋橙のくちばし＋尾＋水しぶきの輪で構成し、箱や記号にしない。
+   航路は丸子橋 (x=9) より下流の開けた区間 x=13〜20 を riverZAt に追随してゆっくり往復する。
+   川船 (x=-20〜2・中心線)・カヤック (x=-14〜-6) とは区間が重ならず、橋 (x=9) からも4以上離れる。
+   横オフセット +1.1 と隊列のずれで、胴の外縁は川幅（この区間の半幅2.75以上）の中に収まる */
+const riverDucks = (() => {
+  const list = [];
+  [[0, 1.0, 0], [-1.15, 1.45, 0.62], [-2.05, 0.85, 0.55]].forEach(([dx, lat, sc], idx) => {
+    const g = new THREE.Group();
+    const s = idx === 0 ? 1 : sc;
+    const bodyMat = new THREE.MeshStandardMaterial({ color: idx === 0 ? 0x8a6b4a : 0xa8895e, roughness: 0.8 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), bodyMat);
+    body.scale.set(1.25 * s, 0.62 * s, 0.82 * s); body.castShadow = true; g.add(body);
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), new THREE.MeshStandardMaterial({ color: idx === 0 ? 0x5b3a26 : 0x8a6b4a, roughness: 0.8 }));
+    chest.scale.set(0.8 * s, 0.62 * s, 0.82 * s); chest.position.set(0.34 * s, 0.02, 0); g.add(chest);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.21 * s, 10, 8), new THREE.MeshStandardMaterial({ color: idx === 0 ? 0x1f6b3a : 0x7a5c38, roughness: 0.7 }));
+    head.position.set(0.48 * s, 0.3 * s, 0); g.add(head);
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.09 * s, 0.26 * s, 8), new THREE.MeshStandardMaterial({ color: 0xf2a81d, roughness: 0.6 }));
+    beak.rotation.z = -Math.PI / 2; beak.position.set(0.72 * s, 0.28 * s, 0); g.add(beak);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.14 * s, 0.4 * s, 8), bodyMat);
+    tail.rotation.z = Math.PI / 2.4; tail.position.set(-0.52 * s, 0.12 * s, 0); g.add(tail);
+    const wake = new THREE.Mesh(new THREE.RingGeometry(0.42 * s, 0.62 * s, 16), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }));
+    wake.rotation.x = -Math.PI / 2; wake.position.y = -0.16; g.add(wake);
+    world.add(g);
+    list.push({ g, dx, lat });
+  });
+  return list;
+})();
+(function animateRiverDucks() {
+  requestAnimationFrame(animateRiverDucks);
+  const tt = performance.now() / 1000;
+  const span = 7, ph = (tt * 0.42) % (span * 2);
+  const goEast = ph < span;
+  const baseX = goEast ? 13 + ph : 20 - (ph - span);
+  const slope = (riverZAt(baseX + 1) - riverZAt(baseX - 1)) / 2;
+  const vx = goEast ? 1 : -1, vz = goEast ? slope : -slope;
+  for (const d of riverDucks) {
+    const px = baseX + (goEast ? d.dx : -d.dx);
+    d.g.position.set(px, TOP + 4.22 + Math.sin(tt * 1.7 + d.dx * 2) * 0.04, riverZAt(px) + d.lat);
+    d.g.rotation.y = Math.atan2(-vz, vx);
+    d.g.rotation.z = Math.sin(tt * 1.2 + d.dx) * 0.03;
+  }
+})();
 /* レビュー#71: 多摩川の河川敷から揚がる凧（遊び心）。菱形の凧布＋十字の骨＋色違いの
    リボン付きの尾で構成し、糸は河川敷の揚げ手の位置 (-4, TOP+4.3, riverZAt(-4)+3.4) から
    毎フレーム引き直す。凧は川の上空 (基準 (-7, TOP+17, riverZAt(-7)-4)) を風で揺れ、
