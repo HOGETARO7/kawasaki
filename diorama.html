@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>川崎 まちマップ 3Dジオラマ</title>
+<title>Kawasaki Town Map 3D Diorama</title>
 <style>
   :root { --ink: #23405e; --panel: #fffdf5; --accent: #d9822b; }
   * { box-sizing: border-box; }
@@ -87,15 +87,15 @@
 <div id="scene"></div>
 
 <div class="title">
-  <span class="ribbon">川崎 まちマップ 3D</span>
-  <div class="sub">空に浮かぶ川崎の島を、ぐるっと回して眺められます</div>
+  <span class="ribbon">Kawasaki Town Map 3D</span>
+  <div class="sub">Spin around and explore Kawasaki as a floating island in the sky</div>
 </div>
-<div class="hint"><span class="hint-line">ドラッグ：回転<span class="hint-sep"> ／ </span></span><span class="hint-line">ピンチ・ホイール：拡大・縮小<span class="hint-sep"> ／ </span></span><span class="hint-line">ピンをタップ：スポット表示</span></div>
-<button class="reset-btn" id="resetBtn">視点をリセット</button>
-<button class="reset-btn" id="nightBtn" style="bottom: 58px;">🌙 夜にする</button>
-<a class="reset-btn" href="./real.html" style="bottom: 104px; text-decoration: none; display: inline-block;">🗺️ リアル版（実データ）</a>
-<a class="reset-btn" href="https://hogetaro7.github.io/fujioka-machi-map/map2d.html" target="_blank" rel="noopener" style="bottom: 150px; text-decoration: none; display: inline-block;">📌 2Dマップ（ディープ川崎）</a>
-<div class="loading" id="loading">島を組み立て中…</div>
+<div class="hint"><span class="hint-line">Drag: Rotate<span class="hint-sep"> / </span></span><span class="hint-line">Pinch / Scroll: Zoom<span class="hint-sep"> / </span></span><span class="hint-line">Tap a pin: Show spots</span></div>
+<button class="reset-btn" id="resetBtn">Reset View</button>
+<button class="reset-btn" id="nightBtn" style="bottom: 58px;">🌙 Night</button>
+<a class="reset-btn" href="./real.html" style="bottom: 104px; text-decoration: none; display: inline-block;">🗺️ Real Map (Live Data)</a>
+<a class="reset-btn" href="https://hogetaro7.github.io/fujioka-machi-map/map2d.html" target="_blank" rel="noopener" style="bottom: 150px; text-decoration: none; display: inline-block;">📌 2D Map (Deep Kawasaki)</a>
+<div class="loading" id="loading">Building the island...</div>
 <script>
 setTimeout(function () {
   var el = document.getElementById("loading");
@@ -104,13 +104,13 @@ setTimeout(function () {
     el.style.gap = "12px";
     el.style.textAlign = "center";
     el.style.padding = "0 24px";
-    el.innerHTML = "読み込みに時間がかかっています。<br>通信環境を確認して、ページを再読み込みしてください。<br><button type=\"button\" onclick=\"location.reload()\" style=\"font: inherit; font-size: 14px; padding: 8px 20px; border-radius: 999px; border: none; background: #fff; color: #23405e; cursor: pointer;\">再読み込み</button>";
+    el.innerHTML = "Loading is taking a while.<br>Please check your connection and reload the page.<br><button type=\"button\" onclick=\"location.reload()\" style=\"font: inherit; font-size: 14px; padding: 8px 20px; border-radius: 999px; border: none; background: #fff; color: #23405e; cursor: pointer;\">Reload</button>";
   }
 }, 20000);
 </script>
 
 <div class="card" id="card">
-  <button class="close" id="cardClose" aria-label="閉じる">×</button>
+  <button class="close" id="cardClose" aria-label="Close">×</button>
   <h2 id="cardTitle"></h2>
   <div id="cardBody"></div>
 </div>
@@ -128,41 +128,41 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 /* ================= データ（ピンの3D位置は島の上の相対配置） ================= */
 const AREAS = [
-  { id: "shinyurigaoka", name: "新百合ヶ丘エリア", x: -37, z: -6.85, labelLift: 7.5, color: 0x3d7a52, spots: [
-    { name: "新百合ヶ丘駅 南口デッキ", kind: "mark", note: "小田急線の集合点", query: "新百合ヶ丘駅 神奈川県川崎市麻生区" },
-    { name: "新百合ヶ丘エルミロード", kind: "facility", note: "駅前。カフェあり", query: "新百合ヶ丘エルミロード 神奈川県川崎市麻生区上麻生1-4-1" },
-    { name: "イオンスタイル新百合ヶ丘", kind: "facility", note: "駅南側。フードコートで待てる", query: "イオンスタイル新百合ヶ丘 神奈川県川崎市麻生区上麻生1-19" }
+  { id: "shinyurigaoka", name: "Shin-Yurigaoka Area", x: -37, z: -6.85, labelLift: 7.5, color: 0x3d7a52, spots: [
+    { name: "Shin-Yurigaoka Station South Deck", kind: "mark", note: "Meeting point on the Odakyu Line", query: "新百合ヶ丘駅 神奈川県川崎市麻生区" },
+    { name: "Shin-Yurigaoka Elmie Road", kind: "facility", note: "Right by the station, with cafes", query: "新百合ヶ丘エルミロード 神奈川県川崎市麻生区上麻生1-4-1" },
+    { name: "AEON Style Shin-Yurigaoka", kind: "facility", note: "South of the station; food court to wait in", query: "イオンスタイル新百合ヶ丘 神奈川県川崎市麻生区上麻生1-19" }
   ]},
-  { id: "noborito", name: "登戸エリア", x: -28, z: -19.5, labelDx: -7.0, color: 0xc26a2d, spots: [
-    { name: "登戸駅 改札前（ドラえもん像）", kind: "mark", note: "小田急・JR南武線。駅のドラえもん装飾が目印", query: "登戸駅 神奈川県川崎市多摩区" },
-    { name: "藤子・F・不二雄ミュージアム", kind: "facility", note: "日時指定の予約制。時間に余裕がある時用", query: "川崎市 藤子・F・不二雄ミュージアム 神奈川県川崎市多摩区長尾2-8-1", hp: "https://fujiko-museum.com/" }
+  { id: "noborito", name: "Noborito Area", x: -28, z: -19.5, labelDx: -7.0, color: 0xc26a2d, spots: [
+    { name: "Noborito Station Gate (Doraemon Statue)", kind: "mark", note: "Odakyu & JR Nambu Lines; look for the Doraemon decorations", query: "登戸駅 神奈川県川崎市多摩区" },
+    { name: "Fujiko F. Fujio Museum", kind: "facility", note: "Timed-entry reservations; best when you have time to spare", query: "川崎市 藤子・F・不二雄ミュージアム 神奈川県川崎市多摩区長尾2-8-1", hp: "https://fujiko-museum.com/" }
   ]},
-  { id: "saginuma", name: "鷺沼エリア", x: -16, z: -2.45, labelLift: 9.5, labelDx: 3.0, color: 0x3d7377, spots: [
-    { name: "鷺沼駅 改札前", kind: "mark", note: "田園都市線の集合点", query: "鷺沼駅 神奈川県川崎市宮前区" }
+  { id: "saginuma", name: "Saginuma Area", x: -16, z: -2.45, labelLift: 9.5, labelDx: 3.0, color: 0x3d7377, spots: [
+    { name: "Saginuma Station Gate", kind: "mark", note: "Meeting point on the Den-en-toshi Line", query: "鷺沼駅 神奈川県川崎市宮前区" }
   ]},
-  { id: "mizonokuchi", name: "溝の口エリア", x: -5, z: -6.25, color: 0x3f6d9e, spots: [
-    { name: "溝の口駅 改札前", kind: "mark", note: "東急・JR南武線の集合点", query: "溝の口駅 神奈川県川崎市高津区" },
-    { name: "ノクティプラザ（マルイファミリー溝口）", kind: "facility", note: "駅前。買い物しながら待てる", query: "ノクティプラザ 神奈川県川崎市高津区溝口1-4-1" }
+  { id: "mizonokuchi", name: "Mizonokuchi Area", x: -5, z: -6.25, color: 0x3f6d9e, spots: [
+    { name: "Mizonokuchi Station Gate", kind: "mark", note: "Meeting point for Tokyu & JR Nambu Lines", query: "溝の口駅 神奈川県川崎市高津区" },
+    { name: "Nocty Plaza (Marui Family Mizonokuchi)", kind: "facility", note: "Right by the station; shop while you wait", query: "ノクティプラザ 神奈川県川崎市高津区溝口1-4-1" }
   ]},
-  { id: "kosugi", name: "武蔵小杉エリア", x: 9, z: -8.05, color: 0x7161a8, spots: [
-    { name: "武蔵小杉駅 東口駅前広場", kind: "mark", note: "東急・JRの乗換え集合に", query: "武蔵小杉駅 神奈川県川崎市中原区" },
-    { name: "グランツリー武蔵小杉", kind: "facility", note: "駅東側。カフェ・ベンチ多め", query: "グランツリー武蔵小杉 神奈川県川崎市中原区新丸子東3-1135-1" },
-    { name: "武蔵小杉東急スクエア", kind: "facility", note: "駅直結", query: "武蔵小杉東急スクエア 神奈川県川崎市中原区小杉町3-472" }
+  { id: "kosugi", name: "Musashi-Kosugi Area", x: 9, z: -8.05, color: 0x7161a8, spots: [
+    { name: "Musashi-Kosugi Station East Exit Plaza", kind: "mark", note: "Good meeting point for Tokyu/JR transfers", query: "武蔵小杉駅 神奈川県川崎市中原区" },
+    { name: "Grand Tree Musashikosugi", kind: "facility", note: "East of the station; plenty of cafes and benches", query: "グランツリー武蔵小杉 神奈川県川崎市中原区新丸子東3-1135-1" },
+    { name: "Musashi-Kosugi Tokyu Square", kind: "facility", note: "Directly connected to the station", query: "武蔵小杉東急スクエア 神奈川県川崎市中原区小杉町3-472" }
   ]},
-  { id: "kawasaki", name: "川崎駅エリア", x: 31, z: 2.15, color: 0xc0453e, spots: [
-    { name: "JR川崎駅 中央改札前 時計台", kind: "mark", note: "待ち合わせの定番。中央北・中央南改札の目の前", query: "JR川崎駅 神奈川県川崎市川崎区" },
-    { name: "ザルツブルクの鐘", kind: "mark", note: "中央改札からラゾーナ方面へ進んだ通路の途中", query: "ザルツブルクの鐘 川崎駅" },
-    { name: "ラゾーナ川崎プラザ", kind: "facility", note: "駅西口直結。ルーファ広場・109シネマズ川崎。10:00〜21:00（飲食〜22:00）", query: "ラゾーナ川崎プラザ 神奈川県川崎市幸区堀川町72-1", hp: "https://mitsui-shopping-park.com/lazona-kawasaki/" },
-    { name: "ラ チッタデッラ", kind: "facility", note: "駅東口。イタリア風の街並みと時計塔のあるエンタメ施設（ジオラマでは駅の南東に円形広場・噴水・レンガ調の建物と時計塔で表現）", query: "ラ チッタデッラ 神奈川県川崎市川崎区" },
-    { name: "アトレ川崎", kind: "facility", note: "駅直結。スタバ・タリーズ・プロント・椿屋茶房など", query: "アトレ川崎 神奈川県川崎市川崎区駅前本町26-1" },
-    { name: "川崎アゼリア（地下街）", kind: "facility", note: "雨の日用。ドトール・エクセルシオール（電源・Wi-Fi）・丸福珈琲店", query: "川崎アゼリア 神奈川県川崎市川崎区駅前本町26-2" },
-    { name: "マクドナルド 川崎駅東口店", kind: "cafe", note: "中央東口すぐ。24時間営業、席数多め、Wi-Fiあり", query: "マクドナルド 川崎駅東口店 神奈川県川崎市川崎区駅前本町7" },
-    { name: "喫茶室ルノアール 川崎東口駅前店", kind: "cafe", note: "中央東口から徒歩2分。7:30〜22:00、席が広く長居向き", query: "喫茶室ルノアール 川崎東口駅前店 神奈川県川崎市川崎区駅前本町11-1" },
-    { name: "カワスイ 川崎水族館（ルフロン9F）", kind: "facility", note: "時間に余裕がある時用。こもれびカフェ併設", query: "カワスイ 川崎水族館 神奈川県川崎市川崎区日進町1-11", hp: "https://kawa-sui.com/" },
-    { name: "川崎大師（平間寺）", kind: "facility", note: "厄除けで有名。大山門・八角五重塔と表参道の商店街（ジオラマ南東の境内）", query: "川崎大師 神奈川県川崎市川崎区" }
+  { id: "kawasaki", name: "Kawasaki Station Area", x: 31, z: 2.15, color: 0xc0453e, spots: [
+    { name: "JR Kawasaki Station Clock Tower (Central Gate)", kind: "mark", note: "The classic meeting spot, right in front of the Central North/South gates", query: "JR川崎駅 神奈川県川崎市川崎区" },
+    { name: "Salzburg Bell", kind: "mark", note: "Along the passage from the Central Gate toward LAZONA", query: "ザルツブルクの鐘 川崎駅" },
+    { name: "LAZONA Kawasaki Plaza", kind: "facility", note: "Directly at the West Exit; Rooftop Plaza & 109 Cinemas Kawasaki. 10:00-21:00 (dining until 22:00)", query: "ラゾーナ川崎プラザ 神奈川県川崎市幸区堀川町72-1", hp: "https://mitsui-shopping-park.com/lazona-kawasaki/" },
+    { name: "La Cittadella", kind: "facility", note: "East Exit; Italian-style streetscape with a clock tower (shown southeast of the station in the diorama: round plaza, fountain, brick buildings, clock tower)", query: "ラ チッタデッラ 神奈川県川崎市川崎区" },
+    { name: "atre Kawasaki", kind: "facility", note: "Connected to the station; Starbucks, Tully's, Pronto, Tsubakiya and more", query: "アトレ川崎 神奈川県川崎市川崎区駅前本町26-1" },
+    { name: "Kawasaki Azalea (Underground Mall)", kind: "facility", note: "For rainy days; Doutor, Excelsior Caffe (outlets & Wi-Fi), Marufuku Coffee", query: "川崎アゼリア 神奈川県川崎市川崎区駅前本町26-2" },
+    { name: "McDonald's Kawasaki Station East Exit", kind: "cafe", note: "Just outside the Central East Exit; open 24h, lots of seats, Wi-Fi", query: "マクドナルド 川崎駅東口店 神奈川県川崎市川崎区駅前本町7" },
+    { name: "Cafe Renoir Kawasaki East Exit", kind: "cafe", note: "2 min from the Central East Exit; 7:30-22:00, spacious seats for long stays", query: "喫茶室ルノアール 川崎東口駅前店 神奈川県川崎市川崎区駅前本町11-1" },
+    { name: "Kawasui Kawasaki Aquarium (Le Front 9F)", kind: "facility", note: "For when you have time; Komorebi Cafe inside", query: "カワスイ 川崎水族館 神奈川県川崎市川崎区日進町1-11", hp: "https://kawa-sui.com/" },
+    { name: "Kawasaki Daishi (Heikenji Temple)", kind: "facility", note: "Famous for warding off evil; grand gate, octagonal five-story pagoda and approach shopping street (temple grounds at the diorama's southeast)", query: "川崎大師 神奈川県川崎市川崎区" }
   ]}
 ];
-const KIND_LABEL = { mark: "目印", cafe: "カフェ", facility: "施設" };
+const KIND_LABEL = { mark: "Landmark", cafe: "Cafe", facility: "Facility" };
 
 /* ================= シーン基礎 ================= */
 const container = document.getElementById("scene");
@@ -1502,7 +1502,7 @@ function makeLabelSprite(text, accent = "#d9822b") {
   sp.scale.set(17, 5.5, 1);
   return sp;
 }
-const hanedaLabel = makeLabelSprite("羽田空港", "#2b6cb0");
+const hanedaLabel = makeLabelSprite("Haneda Airport", "#2b6cb0");
 hanedaLabel.position.set(95, 23, -44);
 scene.add(hanedaLabel);
 
@@ -1604,7 +1604,7 @@ function makePin(area, i) {
   tip.rotation.x = Math.PI;
   tip.position.y = 5.1;
   g.add(head, inner, tip);
-  const label = makeLabelSprite(area.name.replace("エリア", ""), "#" + area.color.toString(16).padStart(6, "0"));
+  const label = makeLabelSprite(area.name.replace(" Area", ""), "#" + area.color.toString(16).padStart(6, "0"));
   label.scale.set(13.8, 4.5, 1); // レビュー#46: ラベルを約2割拡大して文字の読み取りを改善（近接ペアの離隔は labelLift/labelDx で確保済み）
   label.position.y = 10.9 + (area.labelLift || 0); // 近接ペア（新百合ヶ丘/登戸、鷺沼/溝の口）は片方を持ち上げて重なりを避ける（レビュー#19）
   label.position.x = area.labelDx || 0; // 登戸/鷺沼ペアは縦の段差だけでは近接が残ったため、横方向にもずらす（レビュー#20）
@@ -1643,8 +1643,8 @@ function openCard(area) {
   document.getElementById("cardBody").innerHTML = area.spots.map(s =>
     '<div class="spot"><div class="name"><span class="kind ' + s.kind + '">' + KIND_LABEL[s.kind] + "</span>" + s.name + "</div>" +
     '<div class="note">' + s.note + "</div>" +
-    (s.hp ? '<a target="_blank" rel="noopener" href="' + s.hp + '">公式サイト</a>　' : "") +
-    '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.query) + '">Googleマップで開く</a></div>'
+    (s.hp ? '<a target="_blank" rel="noopener" href="' + s.hp + '">Official Site</a>　' : "") +
+    '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.query) + '">Open in Google Maps</a></div>'
   ).join("");
   card.style.display = "block";
   requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("open")));
@@ -1907,7 +1907,7 @@ function setNight(on) {
   if (typeof stadiumGlows !== "undefined") for (const g of stadiumGlows) g.visible = on;
   /* レビュー#49: 夜も雲が昼と同じ純白で夜空に浮いていたため、夜は青灰色へ落として統一感を出す */
   if (typeof clouds !== "undefined") for (const c of clouds) { c.material.color.set(on ? 0x7d90ad : 0xf2f5f9); c.material.opacity = on ? 0.85 : 1.0; }
-  nightBtn.textContent = on ? "☀️ 昼にする" : "🌙 夜にする";
+  nightBtn.textContent = on ? "☀️ Day" : "🌙 Night";
 }
 nightBtn.addEventListener("click", () => setNight(!isNight));
 
