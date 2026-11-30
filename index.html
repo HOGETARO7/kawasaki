@@ -1006,6 +1006,96 @@ const seaBuoy = (() => {
   seaBuoy.rotation.z = Math.cos(tt * 0.7) * 0.07;
   seaBuoy.userData.lampMat.emissiveIntensity = (tt % 2.4) < 1.2 ? 2.8 : 0.15;
 })();
+/* レビュー#74: 航路の緑ブイ（赤ブイと対で航路を完成させる・生活感）。world ローカル (56,-8) に置き、
+   海プレート（中心(62,-2.85)・半径x13/z19・うねり最小0.82）内側の楕円正規化値は約0.29。ヨット軌道
+   （中心(64,-2)・rx8/rz5.5）の最接近点とは3以上、イルカの帯（z=-11.5以南）とはzで3.5離れる。
+   赤ブイ（円錐台＋塔）と対になるよう、緑ブイは円錐形の頂標で形を変え（箱や記号にしない）、
+   灯火は緑で赤とは位相をずらして点滅させる。夜はグローも出す（extraNightGlows 経由で setNight 連動） */
+const seaBuoyGreen = (() => {
+  const g = new THREE.Group();
+  const greenMat = new THREE.MeshStandardMaterial({ color: 0x2e8b57, roughness: 0.6 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x3c4650, roughness: 0.7 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.85, 0.95, 12), greenMat);
+  base.position.y = 0.1; base.castShadow = true; g.add(base);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.09, 6, 14), darkMat);
+  collar.rotation.x = Math.PI / 2; collar.position.y = 0.55; g.add(collar);
+  const topmark = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.0, 10), greenMat);
+  topmark.position.y = 1.05; g.add(topmark);
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0x0d2b16, emissive: 0x2aff5a, emissiveIntensity: 0.2 });
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), lampMat);
+  lamp.position.y = 1.78; g.add(lamp);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.3, 8), darkMat);
+  cap.position.y = 2.05; g.add(cap);
+  const glowCv = document.createElement("canvas"); glowCv.width = glowCv.height = 128;
+  const gx = glowCv.getContext("2d");
+  const gr = gx.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, "rgba(90,255,150,0.6)"); gr.addColorStop(0.4, "rgba(60,230,120,0.22)"); gr.addColorStop(1, "rgba(60,230,120,0)");
+  gx.fillStyle = gr; gx.fillRect(0, 0, 128, 128);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glowCv), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  glow.scale.set(4.2, 4.2, 1);
+  glow.position.y = 1.78;
+  glow.visible = false;
+  g.add(glow);
+  extraNightGlows.push(glow);
+  g.position.set(56, TOP + 3.5, -8);
+  g.userData = { lampMat };
+  world.add(g);
+  return g;
+})();
+(function animateBuoyGreen() {
+  requestAnimationFrame(animateBuoyGreen);
+  const tt = performance.now() / 1000;
+  seaBuoyGreen.position.y = TOP + 3.5 + Math.sin(tt * 1.25 + 1.4) * 0.14;
+  seaBuoyGreen.rotation.x = Math.sin(tt * 0.9 + 1.1) * 0.07;
+  seaBuoyGreen.rotation.z = Math.cos(tt * 0.7 + 0.6) * 0.07;
+  seaBuoyGreen.userData.lampMat.emissiveIntensity = ((tt + 1.2) % 2.4) < 1.2 ? 2.8 : 0.15;
+})();
+/* レビュー#74: 灯台沖で釣りをする小型漁船（遊び心・生活感）。船体は流線形の胴＋縁＋窓帯付きの
+   小キャビン＋釣り人（胴・頭・キャップ・竿と糸）＋クーラーボックスで構成し、箱だけにしない。
+   world ローカル (58,6) を中心に半径1.2の小さな円をゆっくり漂い、波で揺れる。海プレート内側の
+   楕円正規化値は中心で約0.31（漂い端でも0.45未満）。ヨット軌道（z最大3.5はx=64付近のみ）とは
+   6以上、貨物船航路（z=10・船体南縁8.9）とは船体北縁（約7.2）まで1.7以上、島東端（x約53.7）とは
+   西端（約55.2）まで1.5以上離れることを座標確認済み */
+const fishingBoat = (() => {
+  const g = new THREE.Group();
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x7a4a2b, roughness: 0.65 });
+  const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), hullMat);
+  hull.scale.set(1.6, 0.45, 0.62); hull.castShadow = true; g.add(hull);
+  const rim = new THREE.Mesh(new THREE.SphereGeometry(1.02, 14, 10), new THREE.MeshStandardMaterial({ color: 0xf0e6d2, roughness: 0.6 }));
+  rim.scale.set(1.6, 0.18, 0.62); rim.position.y = 0.22; g.add(rim);
+  const cabin = box(0.85, 0.62, 0.85, new THREE.MeshStandardMaterial({ color: 0xeef1f4, roughness: 0.5 }), -0.55, 0.62, 0);
+  g.add(cabin);
+  g.add(box(0.89, 0.22, 0.89, new THREE.MeshStandardMaterial({ color: 0x7fa8bf, roughness: 0.15, metalness: 0.3 }), -0.55, 0.74, 0, false));
+  g.add(box(0.5, 0.34, 0.5, new THREE.MeshStandardMaterial({ color: 0x4b7dd9, roughness: 0.7 }), 0.55, 0.48, 0.18));
+  const fisher = new THREE.Group();
+  const bodyF = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.55, 8), new THREE.MeshStandardMaterial({ color: 0xd95f4b, roughness: 0.8 }));
+  bodyF.position.y = 0.28; fisher.add(bodyF);
+  const headF = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 8), new THREE.MeshStandardMaterial({ color: 0xe8b48c, roughness: 0.7 }));
+  headF.position.y = 0.68; fisher.add(headF);
+  const capF = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.09, 8), new THREE.MeshStandardMaterial({ color: 0x2b6cb0, roughness: 0.7 }));
+  capF.position.y = 0.82; fisher.add(capF);
+  fisher.position.set(0.25, 0.32, -0.1);
+  g.add(fisher);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 2.3, 6), new THREE.MeshStandardMaterial({ color: 0x3c4650, roughness: 0.6 }));
+  rod.rotation.z = -1.05; rod.position.set(1.15, 1.15, -0.1); g.add(rod);
+  const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 });
+  const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(2.15, 1.95, -0.1), new THREE.Vector3(2.5, 0.15, -0.1)]);
+  g.add(new THREE.Line(lineGeo, lineMat));
+  const wake = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.25, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
+  wake.rotation.x = -Math.PI / 2; wake.position.y = -0.28; g.add(wake);
+  world.add(g);
+  return g;
+})();
+(function animateFishingBoat() {
+  requestAnimationFrame(animateFishingBoat);
+  const tt = performance.now() / 1000;
+  const a = tt * 0.07;
+  const px = 58 + Math.cos(a) * 1.2, pz = 6 + Math.sin(a) * 1.2;
+  const dx = -Math.sin(a), dz = Math.cos(a);
+  fishingBoat.position.set(px, TOP + 3.72 + Math.sin(tt * 1.1) * 0.08, pz);
+  fishingBoat.rotation.y = Math.atan2(-dz, dx);
+  fishingBoat.rotation.z = Math.sin(tt * 0.8) * 0.03;
+})();
 /* 滝（島の縁から落ちる水） */
 const fallTexCanvas = document.createElement("canvas");
 fallTexCanvas.width = 32; fallTexCanvas.height = 128;
