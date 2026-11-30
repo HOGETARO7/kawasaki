@@ -2046,6 +2046,85 @@ const flyPlane = (() => {
   flyPlane.rotation.z = 0.14;
   flyPlane.userData.strobeMat.emissiveIntensity = (tt % 1.1) < 0.12 ? 3.2 : 0;
 })();
+/* レビュー#67: 空を漂う気球（遊び心の要素）。scene 直置きで島の北側の上空をゆっくり横切る。
+   飛行機（高さ40・半径66）より高い 54〜58 を漂うため重ならず、地形・線路の読みやすさにも影響しない */
+const balloon = (() => {
+  const g = new THREE.Group();
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 128;
+  const ctx = cv.getContext("2d");
+  const stripes = ["#d95f4b", "#f2e3c9", "#3f7fbf", "#f2e3c9", "#f2b13c", "#f2e3c9", "#63b85e", "#f2e3c9"];
+  const sw = cv.width / stripes.length;
+  stripes.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(i * sw, 0, sw + 1, cv.height); });
+  const tex = new THREE.CanvasTexture(cv);
+  const env = new THREE.Mesh(new THREE.SphereGeometry(3.4, 24, 18), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
+  env.scale.set(1, 1.18, 1);
+  g.add(env);
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 1.15, 1.1, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 0.8, side: THREE.DoubleSide }));
+  skirt.position.y = -4.15; g.add(skirt);
+  g.add(box(1.7, 0.22, 1.7, new THREE.MeshStandardMaterial({ color: 0x6e4525, roughness: 0.85 }), 0, -5.0, 0, false)); // ゴンドラの縁
+  g.add(box(1.5, 1.1, 1.5, new THREE.MeshStandardMaterial({ color: 0x9c6b3f, roughness: 0.85 }), 0, -5.6, 0, false)); // ゴンドラ
+  g.scale.setScalar(1.3);
+  scene.add(g);
+  return g;
+})();
+(function animateBalloon() {
+  requestAnimationFrame(animateBalloon);
+  const tt = performance.now() / 1000;
+  const x = -115 + ((tt * 1.15) % 230);
+  balloon.position.set(x, 56 + Math.sin(tt * 0.25) * 2.2, -52 + Math.sin(tt * 0.045) * 7);
+  balloon.rotation.z = Math.sin(tt * 0.3) * 0.03;
+})();
+/* レビュー#67: 夜だけ海の上に打ち上がる花火（遊び心の要素）。world ローカル座標で海プレート
+   （中心(62,-2)）の上空に3か所・3色のバーストを順に開かせる。昼は不可視で第一画面に影響しない。
+   表示は setNight から fireworks.pts.visible で連動する */
+const fireworks = (() => {
+  const centers = [[56, 26, -4], [61, 30, 3], [52, 23, 6]];
+  const cols = [new THREE.Color(0xffc46b), new THREE.Color(0xff7fa5), new THREE.Color(0x7fd4ff)];
+  const per = 64, n = per * centers.length;
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), vel = new Float32Array(n * 3);
+  function shuffle() {
+    for (let i = 0; i < n; i++) {
+      const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+      const sp = 6.5 + Math.random() * 4.5;
+      vel[i * 3] = Math.sin(ph) * Math.cos(th) * sp;
+      vel[i * 3 + 1] = Math.cos(ph) * sp * 0.9;
+      vel[i * 3 + 2] = Math.sin(ph) * Math.sin(th) * sp;
+    }
+  }
+  shuffle();
+  for (let b = 0; b < centers.length; b++) for (let i = 0; i < per; i++) cols[b].toArray(col, (b * per + i) * 3);
+  for (let i = 0; i < n; i++) pos[i * 3 + 1] = -999;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 1.1, vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+  pts.visible = false;
+  pts.frustumCulled = false; // 初期位置（全点 y=-999）で計算される境界球で誤ってカリングされないようにする
+  world.add(pts);
+  return { pts, vel, centers, per, shuffle, lastCycle: -1 };
+})();
+(function animateFireworks() {
+  requestAnimationFrame(animateFireworks);
+  const grp = fireworks.pts;
+  if (!grp.visible) return;
+  const tt = performance.now() / 1000;
+  const cycle = 7.0, life = 2.0;
+  const cyc = Math.floor(tt / cycle);
+  if (cyc !== fireworks.lastCycle) { fireworks.lastCycle = cyc; fireworks.shuffle(); }
+  const posA = grp.geometry.attributes.position;
+  for (let b = 0; b < fireworks.centers.length; b++) {
+    const age = (tt % cycle) - b * 1.8;
+    const c = fireworks.centers[b];
+    for (let i = 0; i < fireworks.per; i++) {
+      const idx = b * fireworks.per + i;
+      if (age < 0 || age > life) { posA.array[idx * 3 + 1] = -999; continue; }
+      posA.array[idx * 3] = c[0] + fireworks.vel[idx * 3] * age;
+      posA.array[idx * 3 + 1] = c[1] + fireworks.vel[idx * 3 + 1] * age - 1.6 * age * age;
+      posA.array[idx * 3 + 2] = c[2] + fireworks.vel[idx * 3 + 2] * age;
+    }
+  }
+  posA.needsUpdate = true;
+})();
 (function animateRichK() {
   requestAnimationFrame(animateRichK);
   const tt = performance.now() / 1000;
@@ -2142,6 +2221,8 @@ function setNight(on) {
   if (typeof stadiumGlows !== "undefined") for (const g of stadiumGlows) g.visible = on;
   /* レビュー#64: 灯台とチッタ時計塔のグローも夜だけ表示する */
   if (typeof extraNightGlows !== "undefined") for (const g of extraNightGlows) g.visible = on;
+  /* レビュー#67: 花火は夜だけ表示する */
+  if (typeof fireworks !== "undefined") fireworks.pts.visible = on;
   /* レビュー#49: 夜も雲が昼と同じ純白で夜空に浮いていたため、夜は青灰色へ落として統一感を出す */
   if (typeof clouds !== "undefined") for (const c of clouds) { c.material.color.set(on ? 0x7d90ad : 0xf2f5f9); c.material.opacity = on ? 0.85 : 1.0; }
   nightBtn.textContent = on ? "☀️ Day" : "🌙 Night";
